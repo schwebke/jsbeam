@@ -34,3 +34,11 @@ We also deviate where a browser or today's habits call for it:
 - Dialogs accept a comma or a point as decimal separator. JBeam accepts only a point.
 - Dialogs reject negative stiffness and warn about zero, the same rules as for files. JBeam accepts negative values and saves them, but cannot open the file again.
 - Models are kept by name in the browser, and exchanged as files by upload and download, instead of being opened from and saved to disk.
+- Snapped and moved coordinates are rounded to 12 digits, so that a grid of 0.1 gives 0.3 and not 0.30000000000000004. Moving keeps coordinates that have more digits than that.
+- The scales of displacements and stress resultants are set automatically after a calculation, until the user enters one. JBeam's fixed defaults often make diagrams far too large or too small to see.
+- After a calculation, the displacement is shown if no kind of result is switched on. In JBeam, nothing changes in the drawing.
+- Distributed loads are hidden only while results are visible. JBeam also hides them without results, as soon as a kind of result is switched on.
+- The information about an EB beam includes its largest and smallest deflection. JBeam shows them only for EBS beams.
+- Undoing an edit brings back the results of the model. JBeam has no undo.
+- A calculation can be cancelled.
+- Results exported from the application follow the chosen language, for labels and numbers. If no object has a label, all of them are exported, where JBeam writes an almost empty file. For eigenmodes, the number and frequency are included.
