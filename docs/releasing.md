@@ -22,6 +22,9 @@ commitlint checks the messages: a git hook, which `npm install` sets up, when co
 and GitHub Actions on `main` and in pull requests. Commits up to `2b5732d` are older than
 this rule.
 
+Pull requests are squashed into a single commit, with their title as its message. The title
+therefore has to follow the rule, too, and becomes the line in the changelog.
+
 ## Making a release
 
 1. After every push to `main`, release-please opens or updates a pull request with the
@@ -31,11 +34,12 @@ this rule.
    If this fails, run its failed jobs again.
 
 To choose the version yourself, for example 1.0.0, push a commit with `Release-As: 1.0.0`
-at the end of its message.
+at the end of its message. When squashing a pull request, add the line in the merge dialog.
 
 release-please needs the setting "Allow GitHub Actions to create and approve pull
 requests" of the repository, under "Actions - General". Checks do not start by themselves
-in its pull requests, so they must not be required there.
+in its pull requests, so they must not be required there. "Immutable releases" has to stay
+off, as the archives are added after the release is published.
 
 ## Archives
 
