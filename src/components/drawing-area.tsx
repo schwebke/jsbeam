@@ -25,9 +25,11 @@ interface Press {
 
 export function DrawingArea({
   scene,
+  cursor,
   onResize,
   onPointer,
   onClick,
+  onEditClick,
   onCancel,
   onDrag,
   onToolDragStart,
@@ -36,11 +38,14 @@ export function DrawingArea({
   onWheel,
 }: {
   scene: Omit<Scene, "palette" | "formatNumber">
+  cursor: "default" | "crosshair"
   onResize: (size: Size) => void
   /** Null when the pointer has left the drawing area. */
   onPointer: (point: ScreenPoint | null) => void
   onClick: (point: ScreenPoint) => void
   /** Click with the right or middle button. */
+  onEditClick: (point: ScreenPoint) => void
+  /** The browser has interrupted a click or drag. */
   onCancel: () => void
   /** Drag with the right or middle button. */
   onDrag: (dx: number, dy: number) => void
@@ -148,7 +153,7 @@ export function DrawingArea({
       const finish = current.isDrag ? onToolDragEnd : onClick
       finish(pointOf(event))
     } else if (!current.isDrag) {
-      onCancel()
+      onEditClick(pointOf(event))
     }
   }
 
@@ -159,6 +164,7 @@ export function DrawingArea({
         role="img"
         aria-label={texts.drawing}
         className="absolute inset-0 size-full"
+        style={{ cursor }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

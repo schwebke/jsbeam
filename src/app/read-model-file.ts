@@ -48,8 +48,13 @@ export async function readModelFile(file: File): Promise<ModelFile> {
   }
   const text = isCompressed ? await decompress(content) : await content.text()
 
+  return readModelText(text, file.name.slice(0, extension.index))
+}
+
+/** Reads the content of a file. Throws a `ModelFileError` if that fails. */
+export function readModelText(text: string, name: string): ModelFile {
   try {
-    return { ...readModel(text), name: file.name.slice(0, extension.index) }
+    return { ...readModel(text), name }
   } catch (error) {
     if (error instanceof FileFormatError) {
       throw new ModelFileError({

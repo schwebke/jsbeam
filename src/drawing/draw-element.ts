@@ -62,12 +62,13 @@ function drawDistributedLoad(
   const hi = (height * start) / max
   const hk = (height * end) / max
 
+  const oldColor = pen.color
   pen.color = color
   pen.fillPolygon(
     [n1.x, n1.x - n.x * hi, n2.x - n.x * hk, n2.x],
     [n1.z, n1.z - n.z * hi, n2.z - n.z * hk, n2.z]
   )
-  pen.color = pen.palette.standard
+  pen.color = oldColor
 }
 
 function drawHinges(

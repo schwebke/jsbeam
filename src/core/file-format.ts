@@ -17,6 +17,7 @@ import {
   type Node,
 } from "./model.ts"
 import { elementName, nodeName } from "./names.ts"
+import { isAllowedStiffness, isNonPositiveStiffness } from "./rules.ts"
 
 const VERSION = "1.0"
 const MODEL_TYPE = "structural"
@@ -179,13 +180,18 @@ class Reader {
     return ""
   }
 
-  number(parent: JsonObject, field: string, path: string, min?: 0): number {
+  number(
+    parent: JsonObject,
+    field: string,
+    path: string,
+    kind: "any" | "stiffness" = "any"
+  ): number {
     const value = parent[field]
     // Numbers that are too large are read as infinity
     if (
       typeof value === "number" &&
       Number.isFinite(value) &&
-      (min === undefined || value >= min)
+      (kind === "any" || isAllowedStiffness(value))
     ) {
       return value
     }
@@ -193,7 +199,7 @@ class Reader {
       parent,
       field,
       path,
-      min === undefined ? "number" : "non-negative number"
+      kind === "any" ? "number" : "non-negative number"
     )
     return 0
   }
@@ -336,7 +342,7 @@ function readElement(reader: Reader, json: unknown, path: string): Element {
       ? readPart(reader, beam, "material", path, SECTIONAL_VALUES[type])
       : {}
   const stiffness = (field: string) =>
-    reader.number(material, field, `${path}.material`, 0)
+    reader.number(material, field, `${path}.material`, "stiffness")
 
   switch (type) {
     case "truss":
@@ -463,7 +469,7 @@ function findWarnings({ nodes, elements }: Model): Message[] {
     for (const [field, value] of Object.entries(
       writeSectionalValues(element)
     )) {
-      if (value <= 0) {
+      if (isNonPositiveStiffness(value)) {
         warnings.push({
           code: "non-positive-stiffness",
           elementId: element.id,

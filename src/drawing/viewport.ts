@@ -56,8 +56,11 @@ export function toWorld(viewport: Viewport, point: ScreenPoint): WorldPoint {
 
 /** The nearest multiple of the grid's spacing. Without a grid, the value. */
 export function snap(value: number, grid: number): number {
-  // Adding 0 turns -0 into 0
-  return grid > 1e-10 ? Math.round(value / grid) * grid + 0 : value
+  if (!(grid > 1e-10)) {
+    return value
+  }
+  // 3 * 0.1 should be 0.3, as dialogs show all digits. Adding 0 turns -0 into 0
+  return Number((Math.round(value / grid) * grid).toPrecision(12)) + 0
 }
 
 /** The point `center` stays where it is. */

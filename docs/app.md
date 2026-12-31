@@ -1,12 +1,12 @@
 # Web application
 
 The application uses the [calculation core](core.md) for models and files. So far it
-shows models: upload, drawing, zoom and pan. Menu items and buttons that do not
-work yet are disabled.
+draws, edits and stores models. Menu items and buttons that do not work yet, such as
+those for results, are disabled.
 
 | Folder | Content |
 | --- | --- |
-| `src/app/` | The application's state, its commands and reading uploaded files |
+| `src/app/` | The application's state and logic, without React |
 | `src/drawing/` | Draws a model on a canvas |
 | `src/i18n/` | Texts in English and German |
 | `src/components/` | React components, those from shadcn/ui in `ui/` |
@@ -18,8 +18,24 @@ only in `reduce`. It does not know React or the browser, so tests can run throug
 clicks and commands. Model, view, active tool and messages are separate parts of
 the state.
 
-`app/commands.ts` lists what menu and toolbar offer. To make a command available,
-implement it and add it to `IMPLEMENTED`.
+| File in `src/app/` | Content |
+| --- | --- |
+| `state.ts` | The state, and what every action does to it |
+| `commands.ts` | What menu and toolbar offer, and the keyboard shortcuts |
+| `selection.ts` | Which objects a click or window hits |
+| `edit.ts` | Adds, deletes and moves nodes and elements |
+| `properties.ts` | The properties of nodes and elements that dialogs change |
+| `settings.ts` | View settings and the sectional values of new elements |
+| `form.ts`, `number-input.ts` | Checks what is entered in dialogs |
+| `storage.ts` | Models in the browser's local storage |
+| `read-model-file.ts`, `write-files.ts` | Upload and download |
+
+To make a command available, implement it and remove it from `NOT_IMPLEMENTED` in
+`commands.ts`.
+
+Functions that edit return a new model, or the same one if nothing has changed.
+Undo keeps the earlier models, and a model has unsaved changes if it is not the
+one saved last. Both rely on this.
 
 Statuses, errors and warnings are data. They are put into words when they are
 shown, so they follow the chosen language.
@@ -48,10 +64,53 @@ hinge, in light and dark mode.
 | --- | --- |
 | Wheel | Zoom around the pointer, up zooms in |
 | Drag with the middle or right button | Pan |
-| Click with the middle or right button, Escape | Cancel the active tool |
+| Click with the middle or right button | Cancel the active tool, and edit the object there |
 
-"Pan" and "zoom window" take two clicks, as in JBeam, or a drag with the left
-button.
+What the left button does depends on the active tool:
+
+| Tool | Click | Drag |
+| --- | --- | --- |
+| Select | Select or deselect | Select window |
+| Node | Add a node on the snap grid, if the place is free | |
+| Truss, EB beam, EBS beam | First node, then second node | From node to node |
+| Move, select window, pan, zoom window | First point, then second point | From the first to the second point |
+
+## Keyboard
+
+| Key | Effect |
+| --- | --- |
+| Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z | Undo, redo |
+| Ctrl+S | Save |
+| Delete | Delete the selected objects |
+| Escape | Cancel the active tool, or else clear the selection |
+
+They do nothing while a dialog or menu is open.
+
+## Dialogs
+
+`form-dialog.tsx` shows any list of fields and reports only those that the user has
+changed. This is how several objects are edited at once without copying everything
+from the first one.
+
+Numbers can be typed with a comma or a point as decimal separator, without thousands
+separators.
+
+## Keeping models
+
+Everything is in the browser's local storage, models in the
+[file format](core.md#file-format):
+
+| Key | Content |
+| --- | --- |
+| `current-work` | The Current Work, written after every edit |
+| `current-view` | Its zoom and view settings |
+| `stored-model:<name>` | A Stored Model |
+
+Before writing the Current Work, `CurrentWorkStorage` checks that it is still what this
+tab has read or written last. Otherwise, another tab has changed it, and the user is
+asked which version to keep.
+
+Undo is not kept, so it starts afresh after a reload.
 
 ## Languages
 
@@ -65,5 +124,6 @@ kept in local storage. Numbers follow the language, with three decimals.
 
 ## Tests
 
-`tests/web` covers state, view calculations, files and languages. It has its own
+`tests/web` covers state, editing, dialogs' input, view calculations, files, storage
+and languages. It has its own
 `tsconfig.web-tests.json`, as it needs the types of the browser.

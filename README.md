@@ -8,14 +8,16 @@ JSBeam is the web port of [JBeam](https://github.com/schwebke/jbeam), a Java
 desktop application. It aims to behave like the original first and to improve on
 it afterwards.
 
-**Status:** early development. The web application shows model files, but cannot
-edit or calculate them yet. The calculation works on the
+**Status:** early development. The web application draws and edits models, but
+cannot calculate them yet. The calculation works on the
 [command line](docs/cli.md).
 
-To try the web application, start it as described [below](#development) and upload
-one of the [test models](tests/reference/models) with "File - upload". It reads
-JBeam's JSON files, also compressed as `.json.gz`. It is made for desktop browsers
-and a mouse.
+To try the web application, start it as described [below](#development). Draw a structure with the "Node" and "Element" menus, or
+upload one of the [test models](tests/reference/models) with "File - upload". It
+reads and writes JBeam's JSON files, also compressed as `.json.gz`. It is made for
+desktop browsers and a mouse.
+
+"Save" keeps a model in this browser only. Use "download" to get a file.
 
 ## Documentation
 
@@ -23,7 +25,8 @@ and a mouse.
 - [Parity with JBeam](docs/adr/0001-parity-with-jbeam-except-known-defects.md):
   what stays the same, and where JSBeam differs on purpose
 - [Command line interface](docs/cli.md): usage and output formats
-- [Web application](docs/app.md): code structure, drawing, mouse and languages
+- [Web application](docs/app.md): code structure, drawing, mouse,
+  keyboard, how models are kept, and languages
 - [Calculation core](docs/core.md): code structure, file format and tests
 - [Reference results](tests/reference/README.md): test models with JBeam's
   results, which the calculation is checked against

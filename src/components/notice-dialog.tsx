@@ -12,7 +12,7 @@ import {
 import type { Message } from "@/core/messages"
 import type { Texts } from "@/i18n/texts"
 
-/** Tells the user about problems with a file. */
+/** Tells the user about problems with files and the browser's storage. */
 export function NoticeDialog({
   notice,
   onClose,
@@ -48,13 +48,20 @@ function describe(
   notice: Notice,
   texts: Texts
 ): { title: string; description: string; details: readonly Message[] } {
-  if (notice.type === "warnings") {
-    return { ...texts.warnings, details: notice.warnings }
-  }
-  const { fileName, problem } = notice
-  return {
-    title: texts.fileProblem.title(fileName),
-    description: texts.fileProblem.description(problem),
-    details: problem.code === "invalid-model" ? problem.details : [],
+  switch (notice.type) {
+    case "warnings":
+      return { ...texts.warnings, details: notice.warnings }
+    case "file-problem": {
+      const { fileName, problem } = notice
+      return {
+        title: texts.fileProblem.title(fileName),
+        description: texts.fileProblem.description(problem),
+        details: problem.code === "invalid-model" ? problem.details : [],
+      }
+    }
+    case "storage-full":
+      return { ...texts.storageFull, details: [] }
+    case "work-damaged":
+      return { ...texts.workDamaged, details: [] }
   }
 }

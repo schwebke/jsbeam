@@ -28,6 +28,7 @@ We also deviate where a browser or today's habits call for it:
 - While an element is added, the node under the pointer is highlighted.
 - Escape cancels the active tool, in addition to right-click. Without an active tool, it clears the selection.
 - There are keyboard shortcuts for undo, redo, delete and save.
+- All of a selected element is drawn in blue. In JBeam, its hinges stay black if it has a distributed load.
 - Unsaved changes are not discarded without asking.
 - When several objects are edited at once, the dialog says how many change and which fields apply only to the first. Only the fields the user changed are applied to the others. JBeam copies all shared values of the first object, so constraining several nodes also gives them its loads.
 - Dialogs accept a comma or a point as decimal separator. JBeam accepts only a point.

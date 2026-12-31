@@ -14,6 +14,7 @@ extension `.ts`, as Node runs the source directly.
 | `math/` | Matrices, linear equations, eigenvalues |
 | `file-format.ts` | Reads and writes model files |
 | `messages.ts` | Errors and warnings |
+| `rules.ts` | Which values are allowed, shared by files and dialogs |
 | `names.ts` | How nodes and elements are named in results |
 | `output/` | Results as text, HTML and JSON |
 

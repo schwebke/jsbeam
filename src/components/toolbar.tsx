@@ -1,7 +1,6 @@
 import * as React from "react"
 
-import { isEnabled, type Command } from "@/app/commands"
-import type { Tool } from "@/app/state"
+import { isEnabled, type Availability, type Command } from "@/app/commands"
 import { COMMAND_ICONS } from "@/components/icons"
 import { useLanguage } from "@/components/language-provider"
 import { Button } from "@/components/ui/button"
@@ -24,18 +23,28 @@ const GROUPS: readonly (readonly ToolbarCommand[])[] = [
   ["truss", "ebbeam", "ebsbeam"],
 ]
 
-/** The commands that choose a tool, whose button shows if it is active. */
+/** The commands that choose a tool. Their buttons show if it is active. */
 const TOOLS: ReadonlySet<Command> = new Set<Command>([
   "select",
+  "select-window",
+  "move",
   "pan",
   "zoom-window",
-] satisfies Tool["type"][])
+  "node-free",
+  "node-r",
+  "truss",
+  "ebbeam",
+  "ebsbeam",
+])
 
 export const Toolbar = React.memo(function Toolbar({
   activeTool,
+  canUndo,
+  canRedo,
   onCommand,
-}: {
-  activeTool: Tool["type"]
+}: Availability & {
+  /** The command that chooses the active tool. */
+  activeTool: Command
   onCommand: (command: Command) => void
 }) {
   const { texts } = useLanguage()
@@ -53,6 +62,7 @@ export const Toolbar = React.memo(function Toolbar({
               key={command}
               command={command}
               pressed={TOOLS.has(command) ? command === activeTool : undefined}
+              isEnabled={isEnabled(command, { canUndo, canRedo })}
               onCommand={onCommand}
             />
           ))}
@@ -65,10 +75,12 @@ export const Toolbar = React.memo(function Toolbar({
 function CommandButton({
   command,
   pressed,
+  isEnabled,
   onCommand,
 }: {
   command: ToolbarCommand
   pressed: boolean | undefined
+  isEnabled: boolean
   onCommand: (command: Command) => void
 }) {
   const { texts } = useLanguage()
@@ -80,7 +92,7 @@ function CommandButton({
       size="icon"
       aria-label={label}
       aria-pressed={pressed}
-      disabled={!isEnabled(command)}
+      disabled={!isEnabled}
       onClick={() => onCommand(command)}
     >
       <Icon />
@@ -89,9 +101,7 @@ function CommandButton({
   return (
     <Tooltip>
       {/* Disabled buttons get no mouse events, so the tooltip needs a wrapper */}
-      <TooltipTrigger
-        render={isEnabled(command) ? button : <span>{button}</span>}
-      />
+      <TooltipTrigger render={isEnabled ? button : <span>{button}</span>} />
       <TooltipContent side="bottom">{label}</TooltipContent>
     </Tooltip>
   )

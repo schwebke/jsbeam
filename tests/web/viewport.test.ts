@@ -107,6 +107,7 @@ describe("showAll", () => {
 describe("snap", () => {
   it("finds the nearest point of the grid", () => {
     expect(snap(1.3, 0.5)).toBe(1.5)
+    expect(snap(0.31, 0.1)).toBe(0.3)
     expect(snap(-0.2, 1)).toBe(0)
     expect(Object.is(snap(-0.2, 1), 0)).toBe(true)
   })

@@ -1,6 +1,6 @@
 import * as React from "react"
 
-import { isEnabled, type Command } from "@/app/commands"
+import { isEnabled, type Availability, type Command } from "@/app/commands"
 import { useLanguage } from "@/components/language-provider"
 import { useTheme } from "@/components/theme-provider"
 import {
@@ -13,6 +13,7 @@ import {
   MenubarRadioGroup,
   MenubarRadioItem,
   MenubarSeparator,
+  MenubarShortcut,
   MenubarSub,
   MenubarSubContent,
   MenubarSubTrigger,
@@ -79,8 +80,10 @@ const SWITCHES: ReadonlySet<Command> = new Set<Command>([
 ])
 
 export const MainMenu = React.memo(function MainMenu({
+  canUndo,
+  canRedo,
   onCommand,
-}: {
+}: Availability & {
   onCommand: (command: Command) => void
 }) {
   const { texts } = useLanguage()
@@ -98,6 +101,7 @@ export const MainMenu = React.memo(function MainMenu({
                     <CommandItem
                       key={command}
                       command={command}
+                      disabled={!isEnabled(command, { canUndo, canRedo })}
                       onCommand={onCommand}
                     />
                   ))}
@@ -122,14 +126,17 @@ export const MainMenu = React.memo(function MainMenu({
 
 function CommandItem({
   command,
+  disabled,
   onCommand,
 }: {
   command: Command
+  disabled: boolean
   onCommand: (command: Command) => void
 }) {
   const { texts } = useLanguage()
   const label = texts.menuItems[command]
-  const disabled = !isEnabled(command)
+  const shortcuts: Partial<Record<Command, string>> = texts.shortcuts
+  const shortcut = shortcuts[command]
   return SWITCHES.has(command) ? (
     <MenubarCheckboxItem checked={false} disabled={disabled}>
       {label}
@@ -137,6 +144,11 @@ function CommandItem({
   ) : (
     <MenubarItem disabled={disabled} onClick={() => onCommand(command)}>
       {label}
+      {shortcut && (
+        <MenubarShortcut className="pl-4 tracking-normal">
+          {shortcut}
+        </MenubarShortcut>
+      )}
     </MenubarItem>
   )
 }

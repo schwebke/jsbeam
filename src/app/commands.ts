@@ -55,18 +55,73 @@ export type Command =
   | "manual"
   | "about"
 
-/** The others are shown, but disabled until they are implemented. */
-const IMPLEMENTED: ReadonlySet<Command> = new Set<Command>([
-  "upload",
-  "select",
-  "zoom-in",
-  "zoom-out",
-  "pan",
-  "zoom-window",
-  "show-all",
-  "about",
+/** Shown, but disabled until they are implemented. */
+const NOT_IMPLEMENTED: ReadonlySet<Command> = new Set<Command>([
+  "info",
+  "calculate-static",
+  "calculate-modal",
+  "show-displacement",
+  "show-moment",
+  "show-normal-force",
+  "show-shear-force",
+  "next-mode",
+  "previous-mode",
+  "animate-mode",
+  "write-text",
+  "write-html",
+  "manual",
 ])
 
-export function isEnabled(command: Command): boolean {
-  return IMPLEMENTED.has(command)
+/** What decides if a command makes sense at the moment. */
+export interface Availability {
+  readonly canUndo: boolean
+  readonly canRedo: boolean
+}
+
+export function isEnabled(
+  command: Command,
+  { canUndo, canRedo }: Availability
+): boolean {
+  switch (command) {
+    case "undo":
+      return canUndo
+    case "redo":
+      return canRedo
+    default:
+      return !NOT_IMPLEMENTED.has(command)
+  }
+}
+
+/** Commands with a keyboard shortcut. */
+export type ShortcutCommand = "undo" | "redo" | "delete" | "save"
+
+type KeyPress = Pick<
+  KeyboardEvent,
+  "key" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey"
+>
+
+/** On a Mac, the command key works like Ctrl. */
+export function commandOfKey({
+  key,
+  ctrlKey,
+  metaKey,
+  altKey,
+  shiftKey,
+}: KeyPress): ShortcutCommand | null {
+  if (altKey) {
+    return null
+  }
+  if (!ctrlKey && !metaKey) {
+    return key === "Delete" && !shiftKey ? "delete" : null
+  }
+  switch (key.toLowerCase()) {
+    case "z":
+      return shiftKey ? "redo" : "undo"
+    case "y":
+      return shiftKey ? null : "redo"
+    case "s":
+      return shiftKey ? null : "save"
+    default:
+      return null
+  }
 }

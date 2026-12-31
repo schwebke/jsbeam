@@ -1,5 +1,5 @@
 // Ported from JBeam's View.paint.
-import type { Model } from "../core/model.ts"
+import type { Element, Model, Node } from "../core/model.ts"
 import { drawElement } from "./draw-element.ts"
 import { drawNode } from "./draw-node.ts"
 import type { Palette } from "./palette.ts"
@@ -21,6 +21,10 @@ export interface RubberBand {
 
 export interface Scene {
   readonly model: Model
+  readonly selectedNodeIds: ReadonlySet<string>
+  readonly selectedElementIds: ReadonlySet<string>
+  /** The node that a click would use, if the active tool needs one. */
+  readonly highlightedNodeId: string | null
   readonly viewport: Viewport
   readonly size: Size
   /** Spacing of the visible grid in the coordinates of the model. */
@@ -47,15 +51,34 @@ export function drawScene(
 
   const pen = new Pen(context, viewport, scene.baseSize, palette, pixelRatio)
   const nodes = new Map(model.nodes.map((node) => [node.id, node]))
-  for (const element of model.elements) {
-    const n1 = nodes.get(element.startNodeId)
-    const n2 = nodes.get(element.endNodeId)
-    if (n1 && n2) {
-      drawElement(pen, element, n1, n2)
+  const drawObjects = (
+    elements: readonly Element[],
+    nodesToDraw: readonly Node[]
+  ) => {
+    for (const element of elements) {
+      const n1 = nodes.get(element.startNodeId)
+      const n2 = nodes.get(element.endNodeId)
+      if (n1 && n2) {
+        drawElement(pen, element, n1, n2)
+      }
+    }
+    for (const node of nodesToDraw) {
+      drawNode(pen, node, scene.formatNumber)
     }
   }
-  for (const node of model.nodes) {
-    drawNode(pen, node, scene.formatNumber)
+  drawObjects(model.elements, model.nodes)
+
+  // Selected objects are drawn again on top
+  pen.color = palette.selection
+  drawObjects(
+    model.elements.filter(({ id }) => scene.selectedElementIds.has(id)),
+    model.nodes.filter(({ id }) => scene.selectedNodeIds.has(id))
+  )
+
+  const highlighted = nodes.get(scene.highlightedNodeId ?? "")
+  if (highlighted) {
+    pen.move(highlighted.x, highlighted.z)
+    pen.drawBCircle(2)
   }
 
   if (scene.rubberBand) {

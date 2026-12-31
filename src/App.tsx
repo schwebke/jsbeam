@@ -1,32 +1,127 @@
 import * as React from "react"
 
 import type { Command } from "@/app/commands"
-import { ModelFileError, readModelFile } from "@/app/read-model-file"
-import { INITIAL_STATE, reduce, toolRubberBand } from "@/app/state"
+import { firstObjectName, propertyFields } from "@/app/properties"
+import {
+  ModelFileError,
+  readModelFile,
+  readModelText,
+  type ModelFile,
+} from "@/app/read-model-file"
+import { settingFields } from "@/app/settings"
+import {
+  commandOfTool,
+  hasUnsavedChanges,
+  nodeToConnect,
+  reduce,
+  restoreState,
+  snapPoint,
+  toolRubberBand,
+} from "@/app/state"
+import { CurrentWorkStorage, StoredModels } from "@/app/storage"
+import { compress, download, fileNameOf, zipModels } from "@/app/write-files"
 import { AboutDialog } from "@/components/about-dialog"
+import { ConfirmDialog, OutdatedDialog } from "@/components/confirm-dialog"
 import { DrawingArea } from "@/components/drawing-area"
+import { FormDialog } from "@/components/form-dialog"
+import { useLanguage } from "@/components/language-provider"
 import { MainMenu } from "@/components/main-menu"
 import { NoticeDialog } from "@/components/notice-dialog"
+import { OpenDialog } from "@/components/open-dialog"
+import { SaveAsDialog } from "@/components/save-as-dialog"
 import { StatusLine } from "@/components/status-line"
 import { Toolbar } from "@/components/toolbar"
-import { snap, toWorld, type ScreenPoint, type Size } from "@/drawing/viewport"
+import { useCurrentWork } from "@/components/use-current-work"
+import { useShortcuts } from "@/components/use-shortcuts"
+import { writeModel } from "@/core/file-format"
+import { toWorld, type ScreenPoint, type Size } from "@/drawing/viewport"
+
+const currentWork = new CurrentWorkStorage(localStorage)
+const storedModels = new StoredModels(localStorage)
 
 export function App() {
-  const [state, dispatch] = React.useReducer(reduce, INITIAL_STATE)
+  const { texts } = useLanguage()
+  const [state, dispatch] = React.useReducer(reduce, null, () =>
+    restoreState(currentWork.load(), currentWork.loadView())
+  )
   const [pointer, setPointer] = React.useState<ScreenPoint | null>(null)
-  const [isAboutOpen, setIsAboutOpen] = React.useState(false)
   const fileInput = React.useRef<HTMLInputElement>(null)
 
-  const { model, modelName, viewport, viewSettings, size, tool } = state
+  const { model, modelName, isStored, viewport, viewSettings, size } = state
+  const { tool, selection, dialog } = state
+  const isUnsaved = hasUnsavedChanges(state)
+  const canUndo = state.undoModels.length > 0
+  const canRedo = state.redoModels.length > 0
 
-  const handleCommand = React.useCallback((command: Command) => {
-    dispatch({ type: "command", command })
-    if (command === "upload") {
-      fileInput.current?.click()
-    } else if (command === "about") {
-      setIsAboutOpen(true)
-    }
-  }, [])
+  useCurrentWork(currentWork, state, dispatch)
+
+  const saveAs = React.useCallback(
+    (name: string) => {
+      try {
+        storedModels.save(name, model)
+        dispatch({ type: "saved", name, model })
+      } catch {
+        dispatch({ type: "storage-full" })
+      }
+    },
+    [model]
+  )
+
+  /** Asks before replacing another Stored Model. */
+  const askToSaveAs = React.useCallback(
+    (name: string) => {
+      const isOwn = isStored && name === modelName
+      if (!isOwn && storedModels.has(name)) {
+        dispatch({
+          type: "open-dialog",
+          dialog: { type: "confirm-replace", name },
+        })
+      } else {
+        saveAs(name)
+      }
+    },
+    [isStored, modelName, saveAs]
+  )
+
+  const downloadModel = React.useCallback(
+    async (isCompressed: boolean) => {
+      const text = writeModel(model)
+      const name = `${fileNameOf(modelName)}.json`
+      if (isCompressed) {
+        download(await compress(text), `${name}.gz`)
+      } else {
+        download(new Blob([text], { type: "application/json" }), name)
+      }
+      dispatch({ type: "downloaded", model })
+    },
+    [model, modelName]
+  )
+
+  const handleCommand = React.useCallback(
+    (command: Command) => {
+      dispatch({ type: "command", command })
+      switch (command) {
+        case "upload":
+          fileInput.current?.click()
+          break
+        case "save":
+          if (modelName === null) {
+            dispatch({ type: "command", command: "save-as" })
+          } else {
+            askToSaveAs(modelName)
+          }
+          break
+        case "download-json":
+        case "download-json-gz":
+          void downloadModel(command === "download-json-gz")
+          break
+      }
+    },
+    [modelName, askToSaveAs, downloadModel]
+  )
+
+  const handleEscape = React.useCallback(() => dispatch({ type: "escape" }), [])
+  useShortcuts(handleCommand, handleEscape)
 
   const handleResize = React.useCallback(
     (size: Size) => dispatch({ type: "resize", size }),
@@ -38,67 +133,205 @@ export function App() {
     []
   )
 
+  const reportFileError = (error: unknown, fileName: string) => {
+    if (!(error instanceof ModelFileError)) {
+      throw error
+    }
+    dispatch({ type: "file-failed", fileName, problem: error.problem })
+  }
+
   const handleFile = async (file: File) => {
     dispatch({ type: "file-reading" })
     try {
       dispatch({ type: "file-read", file: await readModelFile(file) })
     } catch (error) {
-      if (!(error instanceof ModelFileError)) {
-        throw error
-      }
-      const { problem } = error
-      dispatch({ type: "file-failed", fileName: file.name, problem })
+      reportFileError(error, file.name)
+    }
+  }
+
+  const openStoredModel = (name: string) => {
+    let file: ModelFile
+    try {
+      file = readModelText(storedModels.load(name), name)
+    } catch (error) {
+      reportFileError(error, name)
+      return
+    }
+    dispatch({ type: "close-dialog" })
+    dispatch({ type: "stored-model-read", file })
+  }
+
+  const loadOtherWork = () => {
+    const work = currentWork.load()
+    if (work === null || work === "damaged") {
+      dispatch({ type: "work-kept" })
+    } else {
+      const view = currentWork.loadView()
+      dispatch({ type: "work-loaded", work, view })
     }
   }
 
   React.useEffect(() => {
-    document.title = modelName === null ? "JSBeam" : `${modelName} - JSBeam`
-  }, [modelName])
+    const name = modelName === null ? "JSBeam" : `${modelName} - JSBeam`
+    document.title = isUnsaved ? `* ${name}` : name
+  }, [modelName, isUnsaved])
 
-  React.useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        dispatch({ type: "cancel-tool" })
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [])
-
-  // The pointer only matters for the drawing while there is a rubber band
+  // The pointer only matters for the drawing while a tool shows something there
   const rubberBand = React.useMemo(
-    () => toolRubberBand({ tool, viewport }, pointer),
-    [tool, viewport, pointer]
+    () => toolRubberBand({ tool, model, viewport, viewSettings }, pointer),
+    [tool, model, viewport, viewSettings, pointer]
   )
-  const { grid, snapGrid, baseSize } = viewSettings
+  const highlightedNodeId = nodeToConnect(state, pointer)
+  const { grid, baseSize } = viewSettings
   const scene = React.useMemo(
-    () => ({ model, viewport, size, grid, baseSize, rubberBand }),
-    [model, viewport, size, grid, baseSize, rubberBand]
+    () => ({
+      model,
+      selectedNodeIds: selection.nodeIds,
+      selectedElementIds: selection.elementIds,
+      highlightedNodeId,
+      viewport,
+      size,
+      grid,
+      baseSize,
+      rubberBand,
+    }),
+    [
+      model,
+      selection,
+      highlightedNodeId,
+      viewport,
+      size,
+      grid,
+      baseSize,
+      rubberBand,
+    ]
   )
+  const position =
+    pointer && snapPoint(toWorld(viewport, pointer), viewSettings)
+  const closeDialog = () => dispatch({ type: "close-dialog" })
 
-  const world = pointer && toWorld(viewport, pointer)
-  const position = world && {
-    x: snap(world.x, snapGrid),
-    z: snap(world.z, snapGrid),
+  const renderDialog = () => {
+    if (dialog === null) {
+      return null
+    }
+    switch (dialog.type) {
+      case "about":
+        return <AboutDialog onClose={closeDialog} />
+      case "open":
+        return (
+          <OpenDialog
+            storedModels={storedModels}
+            onOpen={openStoredModel}
+            onRenamed={(name, newName) =>
+              dispatch({ type: "stored-model-renamed", name, newName })
+            }
+            onDeleted={(name) =>
+              dispatch({ type: "stored-model-deleted", name })
+            }
+            onStorageFull={() => dispatch({ type: "storage-full" })}
+            onDownloadAll={() => {
+              const models = storedModels
+                .list()
+                .map(({ name }) => ({ name, text: storedModels.load(name) }))
+              download(zipModels(models), "jsbeam-models.zip")
+            }}
+            onClose={closeDialog}
+          />
+        )
+      case "save-as":
+        return (
+          <SaveAsDialog
+            initialName={modelName ?? ""}
+            onSave={askToSaveAs}
+            onCancel={closeDialog}
+          />
+        )
+      case "confirm-replace":
+        return (
+          <ConfirmDialog
+            title={texts.replace.title(dialog.name)}
+            description={texts.replace.description}
+            confirm={texts.replace.confirm}
+            onConfirm={() => saveAs(dialog.name)}
+            onCancel={closeDialog}
+          />
+        )
+      case "confirm-discard":
+        return (
+          <ConfirmDialog
+            {...texts.discard}
+            onConfirm={() => dispatch({ type: "discard-confirmed" })}
+            onCancel={closeDialog}
+          />
+        )
+      case "properties": {
+        const [group] = dialog.groups
+        const { type, ids } = group
+        const first = firstObjectName(model, group)
+        return (
+          <FormDialog
+            key={type}
+            title={texts.properties.title(type)}
+            description={
+              ids.length > 1
+                ? texts.properties.description(type, ids.length, first)
+                : undefined
+            }
+            fields={propertyFields(model, group)}
+            onSubmit={(changes) =>
+              dispatch({ type: "properties-entered", changes })
+            }
+            onCancel={() => dispatch({ type: "properties-cancelled" })}
+          />
+        )
+      }
+      default:
+        return (
+          <FormDialog
+            title={texts.settings[dialog.type]}
+            fields={settingFields(dialog.type, viewSettings)}
+            onSubmit={(changes) =>
+              dispatch({ type: "settings-entered", changes })
+            }
+            onCancel={closeDialog}
+          />
+        )
+    }
   }
 
   return (
     <div className="flex h-svh flex-col">
       <header className="flex flex-col gap-1 border-b pb-1">
         <div className="flex items-center justify-between gap-4 pr-2.5">
-          <MainMenu onCommand={handleCommand} />
+          <MainMenu
+            canUndo={canUndo}
+            canRedo={canRedo}
+            onCommand={handleCommand}
+          />
           <span className="truncate text-xs text-muted-foreground">
-            {modelName}
+            {modelName ?? (isUnsaved && texts.untitled)}
+            {isUnsaved && ` (${texts.unsavedChanges})`}
           </span>
         </div>
-        <Toolbar activeTool={tool.type} onCommand={handleCommand} />
+        <Toolbar
+          activeTool={commandOfTool(tool)}
+          canUndo={canUndo}
+          canRedo={canRedo}
+          onCommand={handleCommand}
+        />
       </header>
       <main className="flex min-h-0 flex-1">
         <DrawingArea
           scene={scene}
+          cursor={
+            tool.type === "node" || tool.type === "element"
+              ? "crosshair"
+              : "default"
+          }
           onResize={handleResize}
           onPointer={setPointer}
           onClick={(point) => dispatch({ type: "click", point })}
+          onEditClick={(point) => dispatch({ type: "edit-click", point })}
           onCancel={() => dispatch({ type: "cancel-tool" })}
           onDrag={(dx, dy) => dispatch({ type: "drag", dx, dy })}
           onToolDragStart={(point) =>
@@ -126,13 +359,22 @@ export function App() {
           }
         }}
       />
+      {renderDialog()}
       {state.notice && (
         <NoticeDialog
           notice={state.notice}
           onClose={() => dispatch({ type: "close-notice" })}
         />
       )}
-      {isAboutOpen && <AboutDialog onClose={() => setIsAboutOpen(false)} />}
+      {state.isOutdated && (
+        <OutdatedDialog
+          onLoad={loadOtherWork}
+          onKeep={() => {
+            currentWork.acceptOther()
+            dispatch({ type: "work-kept" })
+          }}
+        />
+      )}
     </div>
   )
 }

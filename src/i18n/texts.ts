@@ -1,5 +1,8 @@
-import type { Command } from "../app/commands.ts"
+import type { Command, ShortcutCommand } from "../app/commands.ts"
+import type { FieldProblem } from "../app/form.ts"
+import type { ObjectGroup, PropertyId } from "../app/properties.ts"
 import type { FileProblem } from "../app/read-model-file.ts"
+import type { SettingId, SettingsDialog } from "../app/settings.ts"
 import type { Status, Tool } from "../app/state.ts"
 import type { Message } from "../core/messages.ts"
 
@@ -40,6 +43,7 @@ export interface Texts {
   readonly menuItems: Readonly<Record<Command, string>>
   /** Tooltips of the buttons, and the name of the toolbar. */
   readonly toolbar: Readonly<Record<ToolbarCommand | "label", string>>
+  readonly shortcuts: Readonly<Record<ShortcutCommand, string>>
   readonly language: string
   readonly theme: string
   readonly themes: Readonly<Record<"light" | "dark" | "system", string>>
@@ -48,6 +52,62 @@ export interface Texts {
   readonly tool: (tool: Tool) => string
   readonly status: (status: Status) => string
   readonly ok: string
+  readonly cancel: string
+  /** The name of a model that has none. */
+  readonly untitled: string
+  readonly unsavedChanges: string
+  readonly fields: Readonly<Record<PropertyId | SettingId, string>>
+  /** Shown in a field if the edited objects have different values. */
+  readonly various: string
+  readonly fieldProblem: (problem: FieldProblem) => string
+  readonly zeroStiffness: string
+  readonly settings: Readonly<Record<SettingsDialog, string>>
+  readonly properties: {
+    readonly title: (type: ObjectGroup["type"]) => string
+    /** For more than one object. `first` is the name of the first one. */
+    readonly description: (
+      type: ObjectGroup["type"],
+      count: number,
+      first: string
+    ) => string
+  }
+  readonly discard: {
+    readonly title: string
+    readonly description: string
+    readonly confirm: string
+  }
+  readonly replace: {
+    readonly title: (name: string) => string
+    readonly description: string
+    readonly confirm: string
+  }
+  readonly saveAs: {
+    readonly title: string
+    readonly name: string
+    readonly save: string
+  }
+  readonly open: {
+    readonly title: string
+    readonly description: string
+    readonly empty: string
+    readonly open: (name: string) => string
+    readonly rename: (name: string) => string
+    readonly newName: string
+    readonly nameInUse: string
+    readonly delete: (name: string) => string
+    readonly confirmDelete: (name: string) => string
+    readonly deleteNow: string
+    readonly downloadAll: string
+    readonly close: string
+  }
+  readonly storageFull: { readonly title: string; readonly description: string }
+  readonly workDamaged: { readonly title: string; readonly description: string }
+  readonly outdated: {
+    readonly title: string
+    readonly description: string
+    readonly load: string
+    readonly keep: string
+  }
   readonly warnings: { readonly title: string; readonly description: string }
   readonly fileProblem: {
     readonly title: (fileName: string) => string
