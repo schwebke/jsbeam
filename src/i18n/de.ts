@@ -319,6 +319,7 @@ export const de: Texts = {
     confirmDelete: (name) =>
       `„${name}“ löschen? Das kann nicht rückgängig gemacht werden.`,
     deleteNow: "Löschen",
+    saveAs: "Aktuelles Modell speichern unter",
     downloadAll: "Alle herunterladen",
     close: "Schließen",
   },

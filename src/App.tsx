@@ -33,6 +33,7 @@ import { FormDialog } from "@/components/form-dialog"
 import { InfoDialog } from "@/components/info-dialog"
 import { useLanguage } from "@/components/language-provider"
 import { MainMenu } from "@/components/main-menu"
+import { ModelName } from "@/components/model-name"
 import { NoticeDialog } from "@/components/notice-dialog"
 import { OpenDialog } from "@/components/open-dialog"
 import { SaveAsDialog } from "@/components/save-as-dialog"
@@ -354,6 +355,7 @@ export function App() {
                 .map(({ name }) => ({ name, text: storedModels.load(name) }))
               download(zipModels(models), "jsbeam-models.zip")
             }}
+            onSaveAs={() => handleCommand("save-as")}
             onClose={closeDialog}
           />
         )
@@ -434,16 +436,17 @@ export function App() {
   return (
     <div className="flex h-svh flex-col">
       <header className="flex flex-col gap-1 border-b pb-1">
-        <div className="flex items-center justify-between gap-4 pr-2.5">
+        <div className="flex items-center justify-between gap-4 pr-1">
           <MainMenu
             availability={availability}
             switchedOn={switchedOn}
             onCommand={handleCommand}
           />
-          <span className="truncate text-xs text-muted-foreground">
-            {modelName ?? (isUnsaved && texts.untitled)}
-            {isUnsaved && ` (${texts.unsavedChanges})`}
-          </span>
+          <ModelName
+            name={modelName}
+            isUnsaved={isUnsaved}
+            onClick={() => handleCommand("open")}
+          />
         </div>
         <Toolbar
           activeTool={commandOfTool(tool)}

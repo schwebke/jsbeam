@@ -316,6 +316,7 @@ export const en: Texts = {
     delete: (name) => `delete "${name}"`,
     confirmDelete: (name) => `Delete "${name}"? This cannot be undone.`,
     deleteNow: "Delete",
+    saveAs: "Save current model as",
     downloadAll: "Download all",
     close: "Close",
   },

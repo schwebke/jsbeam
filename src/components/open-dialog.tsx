@@ -23,6 +23,7 @@ export function OpenDialog({
   onDeleted,
   onStorageFull,
   onDownloadAll,
+  onSaveAs,
   onClose,
 }: {
   storedModels: StoredModels
@@ -31,6 +32,8 @@ export function OpenDialog({
   onDeleted: (name: string) => void
   onStorageFull: () => void
   onDownloadAll: () => void
+  /** Asks for a name to save the current model under. */
+  onSaveAs: () => void
   onClose: () => void
 }) {
   const { texts } = useLanguage()
@@ -111,6 +114,9 @@ export function OpenDialog({
           </ul>
         )}
         <DialogFooter>
+          <Button variant="outline" className="sm:mr-auto" onClick={onSaveAs}>
+            {texts.open.saveAs}
+          </Button>
           <Button
             variant="outline"
             disabled={models.length === 0}

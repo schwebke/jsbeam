@@ -123,6 +123,7 @@ export interface Texts {
     readonly delete: (name: string) => string
     readonly confirmDelete: (name: string) => string
     readonly deleteNow: string
+    readonly saveAs: string
     readonly downloadAll: string
     readonly close: string
   }
