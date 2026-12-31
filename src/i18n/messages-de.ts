@@ -42,7 +42,12 @@ export function formatMessageDe(m: Message): string {
     case "element-kinematic":
       return `${m.element} ist kinematisch: mit seinen Gelenken kann es sich ohne seine Knoten bewegen`
     case "kinematic":
-      return `Das System ist kinematisch: ${m.movements.map(formatMovement).join(", ")}`
+      return (
+        "Das System ist kinematisch: " +
+        (m.movements.length === 0
+          ? "es kann sich bewegen, ohne sich zu verformen"
+          : m.movements.map(formatMovement).join(", "))
+      )
     case "no-mass":
       return "Die modale Analyse braucht Massen auf Elementen, die sich bewegen können"
     case "not-solvable":

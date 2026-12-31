@@ -50,5 +50,13 @@ describe("German messages", () => {
     ).toBe(
       "Das System ist kinematisch: node-1 kann sich frei drehen, 'A' (node-2) kann sich in x-Richtung frei verschieben"
     )
+    expect(
+      message({
+        code: "kinematic",
+        movements: [],
+      })
+    ).toBe(
+      "Das System ist kinematisch: es kann sich bewegen, ohne sich zu verformen"
+    )
   })
 })

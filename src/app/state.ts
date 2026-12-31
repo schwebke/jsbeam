@@ -757,6 +757,9 @@ function finishCalculation(
 function causesOf(detail: Message | null): Selection | null {
   switch (detail?.code) {
     case "kinematic":
+      if (detail.movements.length === 0) {
+        return null
+      }
       return {
         ...NO_SELECTION,
         nodeIds: new Set(detail.movements.map(({ nodeId }) => nodeId)),

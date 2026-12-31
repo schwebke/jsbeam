@@ -6,7 +6,7 @@ import {
   calculateStatic,
 } from "../../src/core/analysis.ts"
 import { moment } from "../../src/core/element.ts"
-import type { Message } from "../../src/core/messages.ts"
+import { formatMessage, type Message } from "../../src/core/messages.ts"
 import { NO_HINGES, type Element, type Model } from "../../src/core/model.ts"
 import { ebBeam, ebsBeam, node, referenceModel, truss } from "./helpers.ts"
 
@@ -30,30 +30,13 @@ function movementsOf(model: Model): string[] {
   return error.movements.map(({ node, direction }) => `${node} ${direction}`)
 }
 
-/** Constrains what an error names, as a user would do. */
-function constrainMovements(model: Model): Model {
-  const movements = movementsOf(model)
-  return {
-    ...model,
-    nodes: model.nodes.map((n, i) => ({
-      ...n,
-      constraints: {
-        x: n.constraints.x || movements.includes(`node-${i + 1} x`),
-        z: n.constraints.z || movements.includes(`node-${i + 1} z`),
-        r: n.constraints.r || movements.includes(`node-${i + 1} r`),
-      },
-    })),
-  }
-}
-
 describe("kinematic systems", () => {
   test("a beam without supports", () => {
     const model = {
       nodes: [node("a", 0, 0), node("b", 3, 4)],
       elements: [ebBeam("a", "b")],
     }
-    expect(movementsOf(model)).toHaveLength(3)
-    expect(() => calculateStatic(constrainMovements(model))).not.toThrow()
+    expect(movementsOf(model)).toEqual([])
   })
 
   test("a beam that can only slide", () => {
@@ -61,7 +44,25 @@ describe("kinematic systems", () => {
       nodes: [node("a", 0, 0, "z"), node("b", 5, 0, "z")],
       elements: [ebBeam("a", "b")],
     }
-    expect(movementsOf(model)).toEqual(["node-2 x"])
+    expect(movementsOf(model)).toEqual([])
+  })
+
+  test("a frame that can turn as a whole does not blame a node", () => {
+    const frame = (support: string) => ({
+      nodes: [
+        node("a", -6, 4, "z"),
+        node("b", -6, -2),
+        node("c", 6, -2),
+        node("d", 6, 4, support),
+      ],
+      elements: [ebBeam("a", "b"), ebBeam("b", "c"), ebBeam("c", "d")],
+    })
+    const error = errorOf(() => calculateStatic(frame("x")))
+    expect(error).toEqual({ code: "kinematic", movements: [] })
+    expect(formatMessage(error)).toBe(
+      "The structure is kinematic: it can move without deforming"
+    )
+    expect(() => calculateStatic(frame("xz"))).not.toThrow()
   })
 
   test("a node connected to trusses only, with a free rotation", () => {
@@ -106,9 +107,25 @@ describe("kinematic systems", () => {
         ebBeam("c", "d"),
       ],
     }
-    // Both nodes in the middle can move across the line
-    expect(movementsOf(model)).toHaveLength(2)
-    expect(() => calculateStatic(constrainMovements(model))).not.toThrow()
+    expect(movementsOf(model)).toEqual([])
+  })
+
+  test("a hinge that lets a cantilever swing is not blamed", () => {
+    // It may be intended, and a support missing
+    const cantilever = (Mi: boolean, support = "") => ({
+      nodes: [
+        node("a", 0, 0, "xz"),
+        node("b", 4, 0, "z"),
+        node("c", 6, 0, support, { fz: 5 }),
+      ],
+      elements: [
+        ebBeam("a", "b"),
+        ebBeam("b", "c", { hinges: { ...NO_HINGES, Mi } }),
+      ],
+    })
+    expect(movementsOf(cantilever(true))).toEqual([])
+    expect(() => calculateStatic(cantilever(false))).not.toThrow()
+    expect(() => calculateStatic(cantilever(true, "z"))).not.toThrow()
   })
 
   test("a node without elements", () => {

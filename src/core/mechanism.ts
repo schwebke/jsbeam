@@ -38,18 +38,28 @@ export function isElementKinematic(element: Element): boolean {
   return !hasBendingStiffness(element) || shear > 1 || shear + count(Mi, Mk) > 2
 }
 
+export interface Mechanism {
+  /** The number of independent ways to move, 0 if the structure holds. */
+  readonly count: number
+  /**
+   * DOFs that can move on their own. There can be none: usually several DOFs
+   * move together, and blaming one of them would be arbitrary.
+   */
+  readonly loose: readonly number[]
+}
+
 /**
- * Finds the DOFs that can move although no element deforms. Constraining all of
- * them keeps the structure in place.
+ * Finds out how the structure can move although no element deforms.
  *
  * This only looks at the geometry, not at the stiffness matrix, where a
- * mechanism is hard to tell from large differences in stiffness. A DOF can move
- * if the deformations it causes are a combination of those of the DOFs before.
+ * mechanism is hard to tell from large differences in stiffness. There is one way
+ * to move for each DOF whose deformations are a combination of those of the DOFs
+ * before. A DOF is loose if it causes no deformations at all.
  */
 export function findMechanism(
   elements: readonly MechanismElement[],
   dofCount: number
-): number[] {
+): Mechanism {
   // Deformations caused by a unit displacement of each DOF
   const columns: Vector[] = Array.from({ length: dofCount }, () => [])
   // The size a deformation usually has. The columns themselves do not tell, as
@@ -75,9 +85,16 @@ export function findMechanism(
   }
 
   // Gram-Schmidt orthogonalization
-  const movable: number[] = []
+  let count = 0
+  const loose: number[] = []
   const basis: Vector[] = []
   columns.forEach((column, dof) => {
+    const limit = TOLERANCE * sizes[dof]
+    if (norm(column) <= limit) {
+      loose.push(dof)
+      ++count
+      return
+    }
     // Doing it twice removes the rounding errors of the first pass
     for (let pass = 0; pass < 2; ++pass) {
       for (const q of basis) {
@@ -88,13 +105,13 @@ export function findMechanism(
       }
     }
     const rest = norm(column)
-    if (rest <= TOLERANCE * sizes[dof]) {
-      movable.push(dof)
+    if (rest <= limit) {
+      ++count
     } else {
       basis.push(column.map((value) => value / rest))
     }
   })
-  return movable
+  return { count, loose }
 }
 
 /**

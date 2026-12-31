@@ -4,7 +4,7 @@ JSBeam first reproduces the behaviour of the Java application, so that its manua
 
 We deliberately deviate where JBeam 4.1.0 is wrong. The Java calculation stays unchanged, so these cases are excluded from the comparison with it:
 
-- **Kinematic systems** are reported as an error that names the node and the direction that can move freely. JBeam accepts them and marks the results as valid. This includes nodes that only trusses connect to and whose rotation is not constrained: as JBeam's manual says, users have to constrain it. Hinges that let an element move on its own, such as normal force hinges at both ends, are reported with the element's name, and so are elements without length.
+- **Kinematic systems** are reported as an error. JBeam accepts them and marks the results as valid. The error names nodes that can move on their own, but no other nodes or hinges, as the choice would be arbitrary. Kinematic systems include nodes that only trusses connect to and whose rotation is not constrained: as JBeam's manual says, users have to constrain it. Hinges that let an element move on its own, such as normal force hinges at both ends, are reported with the element's name, and so are elements without length.
 - **Loads do not affect modal results.** In JBeam, distributed loads leak into the stress resultants of eigenmodes.
 - **A static calculation discards earlier eigenmodes.** In JBeam, "next mode" then overwrites the static results.
 - **Support reactions include loads applied directly in a constrained direction**, so that reactions and loads balance. JBeam leaves these loads out, and they appear nowhere in its results.

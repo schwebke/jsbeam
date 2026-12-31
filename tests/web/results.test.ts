@@ -146,6 +146,8 @@ describe("calculation", () => {
     const [element] = MODEL.elements
     const cases: [Model, string[], string[]][] = [
       [loose, ["c"], []],
+      // Nothing in particular, so the selection stays
+      [{ ...MODEL, nodes: [node("a", 0, 0), b] }, ["a"], []],
       [{ ...MODEL, nodes: [a, { ...b, x: 0 }] }, [], [element.id]],
     ]
     for (const [model, nodeIds, elementIds] of cases) {

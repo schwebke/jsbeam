@@ -53,7 +53,7 @@ export type Message =
     }
   | {
       readonly code: "kinematic"
-      /** Constraining all of these keeps the structure in place. */
+      /** Only nodes that can move on their own, so there can be none. */
       readonly movements: readonly Movement[]
     }
   | { readonly code: "no-mass" }
@@ -121,13 +121,15 @@ export function formatMessage(m: Message): string {
     case "kinematic":
       return (
         "The structure is kinematic: " +
-        m.movements
-          .map(({ node, direction }) =>
-            direction === "r"
-              ? `${node} can rotate freely`
-              : `${node} can move freely in ${direction} direction`
-          )
-          .join(", ")
+        (m.movements.length === 0
+          ? "it can move without deforming"
+          : m.movements
+              .map(({ node, direction }) =>
+                direction === "r"
+                  ? `${node} can rotate freely`
+                  : `${node} can move freely in ${direction} direction`
+              )
+              .join(", "))
       )
     case "no-mass":
       return "Modal analysis needs mass on elements that can move"

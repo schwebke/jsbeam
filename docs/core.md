@@ -12,7 +12,7 @@ extension `.ts`, as Node runs the source directly.
 | `element.ts` | Matrices and stress resultants of a single element |
 | `deflection.ts` | Deflections along an element |
 | `extremes.ts` | Largest and smallest values along an element |
-| `mechanism.ts` | Finds nodes that can move freely |
+| `mechanism.ts` | Finds out if the structure can move freely |
 | `math/` | Matrices, linear equations, eigenvalues |
 | `file-format.ts` | Reads and writes model files |
 | `messages.ts` | Errors and warnings |
@@ -42,8 +42,13 @@ const { eigenmodes } = calculateModal(model)
 A structure that can move without deforming has a singular stiffness matrix.
 Rounding errors hide this, and large differences in stiffness look similar.
 `mechanism.ts` therefore only looks at the geometry: which deformations does a
-displacement cause, given supports and hinges? The displacements it names are
-enough: once they are constrained, the structure holds.
+displacement cause, given supports and hinges?
+
+Usually, several nodes move together, and many different supports would help, or
+closing a hinge. Naming one of them would mislead. The error therefore only names
+nodes that can move on their own, as no element resists it, such as the rotation
+of a node that only trusses connect to. The application selects them. If there
+are none, the error only says that the structure is kinematic.
 
 ## File format
 

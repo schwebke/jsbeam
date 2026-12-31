@@ -195,19 +195,19 @@ function setUp(model: Model): {
   }
 
   const elements = calculateElements(model, nodeDofs)
-  const movable = findMechanism(
+  const { count, loose } = findMechanism(
     elements.map((matrices, i) => ({
       ...matrices,
       element: model.elements[i],
     })),
     dofCount
   )
-  if (movable.length > 0) {
+  if (count > 0) {
     throw new AnalysisError({
       code: "kinematic",
       movements: model.nodes.flatMap((node, i) =>
         DIRECTIONS.filter((direction) =>
-          movable.includes(get(nodeDofs, node.id)[direction] - 1)
+          loose.includes(get(nodeDofs, node.id)[direction] - 1)
         ).map((direction) => ({
           node: displayName(node.label, nodeName(i)),
           nodeId: node.id,
