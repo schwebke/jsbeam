@@ -1,6 +1,6 @@
 # Parity with JBeam, except for known defects
 
-JSBeam first reproduces the behaviour of the Java application, so that its manual stays valid and its results can serve as the reference for ours. Redesign comes after parity. Formulas and drawing routines follow the Java code line by line, while the code around them is restructured, because the original mixes inputs, results, selection and interaction state.
+JSBeam first reproduces the behaviour of the Java application, so that its users find their way and its results can serve as the reference for ours. Redesign comes after parity. Formulas and drawing routines follow the Java code line by line, while the code around them is restructured, because the original mixes inputs, results, selection and interaction state.
 
 We deliberately deviate where JBeam 4.1.0 is wrong. The Java calculation stays unchanged, so these cases are excluded from the comparison with it:
 
@@ -29,7 +29,7 @@ We also deviate where a browser or today's habits call for it:
 - Escape cancels the active tool, in addition to right-click. Without an active tool, it clears the selection.
 - There are keyboard shortcuts for undo, redo, delete and save.
 - All of a selected element is drawn in blue. In JBeam, its hinges stay black if it has a distributed load.
-- Unsaved changes are not discarded without asking.
+- Unsaved changes are not discarded without asking. A download counts as saving. The model being edited survives a reload.
 - When several objects are edited at once, the dialog says how many change and which fields apply only to the first. Only the fields the user changed are applied to the others. JBeam copies all shared values of the first object, so constraining several nodes also gives them its loads.
 - Dialogs accept a comma or a point as decimal separator. JBeam accepts only a point.
 - Dialogs reject negative stiffness and warn about zero, the same rules as for files. JBeam accepts negative values and saves them, but cannot open the file again.
@@ -44,7 +44,7 @@ We also deviate where a browser or today's habits call for it:
 - Results exported from the application follow the chosen language, for labels and numbers. If no object has a label, all of them are exported, where JBeam writes an almost empty file. For eigenmodes, the number and frequency are included.
 - Results can be exported only after a calculation. JBeam then runs a static one without saying so.
 - Animating shows the displacement, as nothing else moves. In JBeam, nothing happens if it is switched off.
-- The number and frequency of the eigenmode stay in the status line while it is shown. In JBeam, the next action replaces them.
+- The number and frequency of the eigenmode stay in the status line while it is shown, with four significant digits. In JBeam, the next action replaces them, and the frequency has all digits.
 - The position of the extreme deflection is found by bisection. JBeam uses the secant method, which can fail to converge and then leaves out the extreme value.
 - Results of EBS beams are drawn once. JBeam draws them twice, so their half-transparent diagrams are darker than those of EB beams.
 - Exported results open in a new tab with a download button. JBeam asks for a file name, writes the file and opens only HTML.
@@ -53,4 +53,11 @@ We also deviate where a browser or today's habits call for it:
 - HTML results start with a drawing of the model, so that the names in the tables make sense without it.
 - If a calculation fails because of certain nodes or elements, they are selected. Selected nodes have a ring around them, as their symbols can be too small to notice the colour.
 - The menu items for exporting are called "results as text" and "results as HTML". JBeam's "write to ASCII-file" and "write to HTML-file" promise a file, but JSBeam opens a tab.
-- The manual has an additional chapter about keeping models, and corrects mistakes in JBeam's manual.
+- The language, English or German, is switched in the application and applies to all of it, including messages that are always English in JBeam. At first, it is the browser's.
+- There is a dark mode with adjusted colours. In light mode, the drawing has JBeam's.
+- JSBeam has its own manual in English and German. It is based on JBeam's, corrects mistakes there, describes the differences and has an additional chapter about keeping models.
+
+Some parts of JBeam are not ported:
+
+- The applet, the plugin interfaces with the lock for remote control, and "exit" have no use in a web application.
+- `.jbm` files hold serialized Java objects, which only Java can read reasonably. JSBeam recognizes them and explains how to convert them to JSON with JBeam.

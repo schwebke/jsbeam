@@ -8,8 +8,9 @@ JSBeam is the web port of [JBeam](https://github.com/schwebke/jbeam), a Java
 desktop application. It aims to behave like the original first and to improve on
 it afterwards.
 
-**Status:** early development. The web application draws, edits and calculates
-models. There is a manual in [English](manual/en/introduction.md) and
+**Status:** not released yet. The web application does what JBeam 4.1 does, apart from
+[a few parts](docs/adr/0001-parity-with-jbeam-except-known-defects.md) that are not ported.
+There is a manual in [English](manual/en/introduction.md) and
 [German](manual/de/introduction.md), and a [command line interface](docs/cli.md).
 
 To try the web application, start it as described [below](#development). Draw a structure with the "Node" and "Element" menus, or

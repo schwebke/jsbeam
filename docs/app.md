@@ -49,7 +49,7 @@ shown, so they follow the chosen language.
 - There are two units: coordinates of the model, and **base units** for symbols such
   as supports and arrows. A base unit is 4.8 pixels, whatever the zoom.
 - Interface, symbols and text are 20 % larger than the defaults of shadcn/ui and
-  JBeam: see `font-size` in `index.css`, `baseSize` in `app/state.ts` and
+  JBeam: see `font-size` in `index.css`, `baseSize` in `app/settings.ts` and
   `DRAWING_FONT` in `pen.ts`. Users who want another size use the browser's zoom.
 - Exported HTML has an SVG drawing of the whole model with the diagrams that are
   shown. `scene-svg.ts` draws it with the same code as the drawing area.
