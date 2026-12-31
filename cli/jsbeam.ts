@@ -7,6 +7,9 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { gunzipSync } from "node:zlib"
 import packageJson from "../package.json" with { type: "json" }
+import type { Calculated } from "../src/app/calculation.ts"
+import { exportResults } from "../src/app/export-results.ts"
+import { DEFAULT_VIEW_SETTINGS } from "../src/app/settings.ts"
 import {
   calculateModal,
   calculateStatic,
@@ -17,9 +20,14 @@ import { FileFormatError, readModel } from "../src/core/file-format.ts"
 import { formatMessage } from "../src/core/messages.ts"
 import type { Model } from "../src/core/model.ts"
 import { formatClassicHtml } from "../src/core/output/html-classic.ts"
-import { formatHtml } from "../src/core/output/html.ts"
 import { formatJson } from "../src/core/output/json.ts"
 import { formatText } from "../src/core/output/text.ts"
+import { automaticScales } from "../src/drawing/results.ts"
+import {
+  createNumberFormatter,
+  createSignificantFormatter,
+  TEXTS,
+} from "../src/i18n/language.ts"
 
 const USAGE = `JSBeam CLI v${packageJson.version}
 Usage: node cli/jsbeam.ts [OPTIONS] INPUT_FILE
@@ -208,12 +216,52 @@ function formatResults(
     calculated.analysis === "modal" ? calculated.eigenmodes[0] : calculated
   switch (format) {
     case "html":
-      return formatHtml(model, results, { showAll })
+      return formatPage(model, calculated, showAll)
     case "html-classic":
       return formatClassicHtml(model, results, { showAll })
     case "text":
       return formatText(model, results, { showAll })
   }
+}
+
+/**
+ * The same page as from the application, but always light. It shows the loads of a
+ * static analysis, and the displacement of the first eigenmode.
+ */
+function formatPage(
+  model: Model,
+  analysis: StaticAnalysis | ModalAnalysis,
+  showAll: boolean
+): string {
+  const texts = TEXTS.en
+  const isModal = analysis.analysis === "modal"
+  const calculated: Calculated = isModal
+    ? { analysis: "modal", eigenmodes: analysis.eigenmodes, index: 0 }
+    : { analysis: "static", results: analysis }
+  const mode = isModal ? analysis.eigenmodes[0] : null
+  const formatFrequency = createSignificantFormatter("en")
+  return exportResults("html", model, calculated, {
+    localization: {
+      language: "en",
+      texts: texts.output,
+      formatNumber: createNumberFormatter("en"),
+    },
+    subtitle: mode
+      ? texts.eigenmode(0, formatFrequency(mode.frequency))
+      : undefined,
+    showAll,
+    page: {
+      theme: "light",
+      results: mode && {
+        results: mode,
+        shown: new Set(["displacement"]),
+        scales: automaticScales(model, mode),
+      },
+      showNames: false,
+      baseSize: DEFAULT_VIEW_SETTINGS.baseSize,
+      label: texts.drawing,
+    },
+  })
 }
 
 const args = process.argv.slice(2)

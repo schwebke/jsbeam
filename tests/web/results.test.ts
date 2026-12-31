@@ -5,7 +5,10 @@ import {
   type Calculated,
 } from "../../src/app/calculation.ts"
 import { isEnabled, type Command } from "../../src/app/commands.ts"
-import { exportResults } from "../../src/app/export-results.ts"
+import {
+  exportResults,
+  type PageOptions,
+} from "../../src/app/export-results.ts"
 import { infoSections } from "../../src/app/info.ts"
 import { resultsPage } from "../../src/app/results-page.ts"
 import { adjustEntries } from "../../src/app/settings.ts"
@@ -135,6 +138,26 @@ describe("calculation", () => {
       detail: { code: "kinematic" },
     })
     expect(currentResults(state)).toBeNull()
+  })
+
+  it("selects what is the reason", () => {
+    const [a, b] = MODEL.nodes
+    const loose = { ...MODEL, nodes: [a, b, node("c", 9, 0, "xz")] }
+    const [element] = MODEL.elements
+    const cases: [Model, string[], string[]][] = [
+      [loose, ["c"], []],
+      [{ ...MODEL, nodes: [a, { ...b, x: 0 }] }, [], [element.id]],
+    ]
+    for (const [model, nodeIds, elementIds] of cases) {
+      const start = {
+        ...START,
+        model,
+        selection: { nodeIds: new Set(["a"]), elementIds: new Set<string>() },
+      }
+      const { selection } = finish(run(start, command("calculate-static")))
+      expect([...selection.nodeIds]).toEqual(nodeIds)
+      expect([...selection.elementIds]).toEqual(elementIds)
+    }
   })
 })
 
@@ -330,19 +353,26 @@ describe("export", () => {
     model: Model,
     analysis: "static" | "modal",
     language: Language,
-    subtitle?: string
+    subtitle?: string,
+    page?: Partial<PageOptions>
   ) =>
-    exportResults(
-      format,
-      model,
-      calculated(model, analysis),
-      {
+    exportResults(format, model, calculated(model, analysis), {
+      localization: {
         language,
         texts: TEXTS[language].output,
         formatNumber: createNumberFormatter(language),
       },
-      subtitle
-    )
+      subtitle,
+      showAll: false,
+      page: {
+        theme: "system",
+        results: null,
+        showNames: false,
+        baseSize: 5,
+        label: "Drawing",
+        ...page,
+      },
+    })
 
   it("follows the language", () => {
     const loads = { fx: 0, fz: 12345, m: 0 }
@@ -367,6 +397,51 @@ describe("export", () => {
     expect(text).toContain("'A' (node-1)")
     expect(text).not.toContain("node-2")
     expect(text).not.toContain("beam-1")
+  })
+
+  it("has a drawing in HTML, with the names used in the tables", () => {
+    const html = write("html", MODEL, "static", "en")
+    expect(html).toContain('aria-label="Drawing"')
+    for (const name of ["node-1", "node-2", "beam-1", "10.000"]) {
+      expect(html).toContain(`>${name}</text>`)
+    }
+    expect(html).not.toMatch(/NaN|Infinity|undefined/)
+    expect(write("text", MODEL, "static", "en")).not.toContain("svg")
+
+    const [a, b] = MODEL.nodes
+    const labelled = { ...MODEL, nodes: [{ ...a, label: "<A>" }, b] }
+    const some = write("html", labelled, "static", "en")
+    expect(some).toContain(">&lt;A&gt;</text>")
+    expect(some).not.toContain(">node-2</text>")
+    const all = write("html", labelled, "static", "en", undefined, {
+      showNames: true,
+    })
+    expect(all).toContain(">node-2</text>")
+  })
+
+  it("is light, unless it should follow the system", () => {
+    const dark = "prefers-color-scheme: dark"
+    expect(write("html", MODEL, "static", "en")).toContain(dark)
+    const page = { theme: "light" } as const
+    const light = write("html", MODEL, "static", "en", undefined, page)
+    expect(light).toContain("color-scheme: light;")
+    expect(light).not.toContain(dark)
+  })
+
+  it("has the diagrams that are shown, cut off if they are huge", () => {
+    const results = resultsOf(calculated(MODEL, "static"))
+    const heightWith = (momentScale: number) => {
+      const scales = { ...automaticScales(MODEL, results), momentScale }
+      const html = write("html", MODEL, "static", "en", undefined, {
+        results: { results, scales, shown: new Set(["moment"]) },
+      })
+      expect(html).toContain('fill="var(--drawing-stressResultantFill)"')
+      const [, height] = /<svg .* height="(\d+)"/.exec(html)!
+      return Number(height)
+    }
+    const normal = heightWith(automaticScales(MODEL, results).momentScale)
+    expect(heightWith(1e9)).toBeGreaterThan(normal)
+    expect(heightWith(1e9)).toBeLessThan(1700)
   })
 
   it("can be shown on a page, whatever is in the labels", () => {

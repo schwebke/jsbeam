@@ -1,5 +1,7 @@
 import { expect, test } from "vitest"
-import { calculateStatic } from "../../src/core/analysis.ts"
+import { calculateStatic, type Results } from "../../src/core/analysis.ts"
+import type { Model } from "../../src/core/model.ts"
+import { CLI_TEXTS, type OutputOptions } from "../../src/core/output/content.ts"
 import { formatNumber } from "../../src/core/output/format-number.ts"
 import { formatClassicHtml } from "../../src/core/output/html-classic.ts"
 import { formatHtml } from "../../src/core/output/html.ts"
@@ -21,7 +23,14 @@ test.each([
   expect(formatNumber(value)).toBe(text)
 })
 
-test.each([formatHtml, formatClassicHtml])(
+const formatPage = (model: Model, results: Results, options: OutputOptions) =>
+  formatHtml(model, results, {
+    ...options,
+    localization: { language: "en", texts: CLI_TEXTS, formatNumber },
+    theme: "light",
+  })
+
+test.each([formatPage, formatClassicHtml])(
   "labels cannot break the output of %o",
   (format) => {
     const model = {
@@ -33,16 +42,3 @@ test.each([formatHtml, formatClassicHtml])(
     expect(html).not.toContain("<b>")
   }
 )
-
-test("HTML is light, unless it should follow the system", () => {
-  const model = {
-    nodes: [node("a", 0, 0, "xzr"), node("b", 1, 0)],
-    elements: [ebBeam("a", "b")],
-  }
-  const results = calculateStatic(model)
-  const light = formatHtml(model, results, { showAll: true })
-  expect(light).toContain("color-scheme: light;")
-  expect(light).not.toContain("dark")
-  const system = formatHtml(model, results, { showAll: true, theme: "system" })
-  expect(system).toContain("prefers-color-scheme: dark")
-})

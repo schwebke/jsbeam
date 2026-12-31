@@ -6,7 +6,7 @@ The manual is not available yet, so its menu item is disabled.
 | Folder | Content |
 | --- | --- |
 | `src/app/` | The application's state and logic, without React |
-| `src/drawing/` | Draws a model on a canvas |
+| `src/drawing/` | Draws a model on a canvas, or as SVG for exported results |
 | `src/i18n/` | Texts in English and German |
 | `src/components/` | React components, those from shadcn/ui in `ui/` |
 
@@ -53,6 +53,10 @@ shown, so they follow the chosen language.
 - Interface, symbols and text are 20 % larger than the defaults of shadcn/ui and
   JBeam: see `font-size` in `index.css`, `baseSize` in `app/state.ts` and
   `DRAWING_FONT` in `pen.ts`. Users who want another size use the browser's zoom.
+- Exported HTML has an SVG drawing of the whole model with the diagrams that are
+  shown. `scene-svg.ts` draws it with the same code as the drawing area.
+  The CLI writes the same page through `exportResults`.
+- If a calculation fails because of certain nodes or elements, they are selected.
 - Results and messages call objects without a label `node-1` or `beam-3`, by their
   position in the model. "Preferences - show names" writes these names next to them.
 - The z axis points down, as on the screen.
@@ -150,7 +154,7 @@ At the first visit, the browser's language is used, or English if it is neither
 English nor German. Language and theme are chosen in the "Preferences" menu and
 kept in local storage. Numbers follow the language, with three decimals. The info
 dialog shows four significant digits instead. Exported results have thousands
-separators, those of the CLI do not.
+separators, the text and JSON output of the CLI does not.
 
 ## Tests
 

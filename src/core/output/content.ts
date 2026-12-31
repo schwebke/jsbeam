@@ -7,7 +7,6 @@ import {
 } from "../element.ts"
 import type { Model } from "../model.ts"
 import { displayName, elementName, hasLabel, nodeName } from "../names.ts"
-import { formatNumber } from "./format-number.ts"
 
 export interface OutputTexts {
   readonly title: string
@@ -19,7 +18,7 @@ export interface OutputTexts {
   readonly truss: string
 }
 
-/** The texts of JBeam's CLI. */
+/** The texts of JBeam's CLI, for output that has to be the same. */
 export const CLI_TEXTS: OutputTexts = {
   title: "JBeam Results",
   supportReactions: "Support Reactions",
@@ -30,7 +29,6 @@ export const CLI_TEXTS: OutputTexts = {
   truss: "Truss",
 }
 
-/** For the output of the application, which follows its language. */
 export interface Localization {
   /** Language tag, such as "de". */
   readonly language: string
@@ -41,17 +39,6 @@ export interface Localization {
 export interface OutputOptions {
   /** Include nodes and elements without a label. */
   readonly showAll: boolean
-}
-
-export interface LocalizedOptions extends OutputOptions {
-  /** Written below the title. */
-  readonly subtitle?: string
-  /** Missing for the CLI, which has JBeam's English texts and numbers. */
-  readonly localization?: Localization
-}
-
-export function localizationOf({ localization }: LocalizedOptions) {
-  return localization ?? { language: "en", texts: CLI_TEXTS, formatNumber }
 }
 
 /** What the text and HTML output shows. */

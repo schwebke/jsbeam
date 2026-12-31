@@ -3,17 +3,21 @@ import type { Model } from "../model.ts"
 import {
   collectContent,
   endValues,
-  localizationOf,
-  type LocalizedOptions,
+  type Localization,
+  type OutputOptions,
 } from "./content.ts"
 import { escapeHtml } from "./escape-html.ts"
 
 /** `system` is light or dark, as set in the reader's system. */
 export type HtmlTheme = "light" | "system"
 
-export interface HtmlOptions extends LocalizedOptions {
-  /** Light if missing. */
-  readonly theme?: HtmlTheme
+export interface HtmlOptions extends OutputOptions {
+  /** Written below the title. */
+  readonly subtitle?: string
+  readonly localization: Localization
+  readonly theme: HtmlTheme
+  /** HTML of a picture of the model, shown above the tables. */
+  readonly drawing?: string
 }
 
 /**
@@ -41,6 +45,7 @@ body {
 h1 { margin: 0; font-size: 1.35rem; font-weight: 600; }
 h2 { margin: 2rem 0 0.5rem; font-size: 1.05rem; font-weight: 600; }
 h1 + p { margin: 0.25rem 0 0; color: var(--muted-foreground); }
+svg { display: block; max-width: 100%; height: auto; margin: 1.5rem auto; break-inside: avoid; }
 table { width: 100%; table-layout: fixed; margin-bottom: 1.5rem; border-collapse: collapse; }
 th, td {
   padding: 0.35rem 0.6rem;
@@ -74,8 +79,8 @@ export function formatHtml(
   results: Results,
   options: HtmlOptions
 ): string {
-  const { subtitle, theme = "light" } = options
-  const { language, texts, formatNumber } = localizationOf(options)
+  const { subtitle, drawing, theme } = options
+  const { language, texts, formatNumber } = options.localization
   const { supports, nodes, beams, trusses } = collectContent(
     model,
     results,
@@ -124,6 +129,7 @@ export function formatHtml(
       "<body>",
       `<h1>${escapeHtml(texts.title)}</h1>`,
       ...(subtitle === undefined ? [] : [`<p>${escapeHtml(subtitle)}</p>`]),
+      ...(drawing === undefined ? [] : [drawing]),
       ...section(
         texts.supportReactions,
         table(

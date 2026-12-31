@@ -66,11 +66,24 @@ test("reads compressed models and writes files", () => {
   expect(readFileSync(output, "utf8")).toBe(readFileSync(expected, "utf8"))
 })
 
-test("writes HTML in the style of the application", () => {
-  const { status, stdout } = run("-f", "html", truss)
-  expect(status).toBe(0)
-  expect(stdout).toContain("<!doctype html>")
-  expect(stdout).not.toContain("bgcolor")
+test("writes the same HTML page as the application, in light colours", () => {
+  const frame = join(MODELS, "mixed-frame-loaded.json")
+  const page = run("-f", "html", frame)
+  expect(page.status).toBe(0)
+  expect(page.stdout).toContain("<h1>JSBeam Results</h1>")
+  expect(page.stdout).not.toContain("prefers-color-scheme")
+  // Nothing has a label, so that everything is included
+  expect(page.stdout).toContain('<th scope="row">node-6</th>')
+  expect(page.stdout).toContain(">node-6</text>")
+
+  const { stdout } = run("-f", "html", "-a", "modal", frame)
+  expect(stdout).toMatch(/<p>Eigenmode 0, f = [\d.]+<\/p>/)
+  expect(stdout).toContain('stroke="var(--drawing-displacement)"')
+})
+
+test("--show-all adds what has no label to the HTML page", () => {
+  expect(run("-f", "html", truss).stdout).not.toContain("beam-1")
+  expect(run("-f", "html", "-s", truss).stdout).toContain("beam-1")
 })
 
 test("shows warnings", () => {

@@ -20,13 +20,14 @@ standard error and ends with exit code 1.
 
 Text is the same as JBeam's output in English, with three decimals.
 
-HTML shows the same numbers in the style of the web application, in light colours.
+HTML is the page that the web application exports, in English and in light colours.
+Its drawing shows the loads, or the displacement for modal analysis.
 `-f html-classic` writes JBeam's HTML instead. The tests use it for the comparison
 with JBeam.
 
-Only nodes and elements
-with a label are included, unless `--show-all` is given. Modal analysis shows the
-first eigenmode only.
+Only nodes and elements with a label are included, unless `--show-all` is given. If
+nothing has a label, HTML includes everything, too. Modal analysis shows the first
+eigenmode only.
 
 ## JSON
 

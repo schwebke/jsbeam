@@ -153,19 +153,37 @@ export function App() {
     [model, modelName]
   )
 
+  const { grid, baseSize, showNames } = viewSettings
+  const scales = React.useMemo(
+    () => resultScales({ model, calculated: state.calculated, viewSettings }),
+    [model, state.calculated, viewSettings]
+  )
+  const sceneResults = React.useMemo(
+    () =>
+      results && shownResults.size > 0
+        ? { results, shown: shownResults, scales }
+        : null,
+    [results, shownResults, scales]
+  )
+
   const writeResults = React.useCallback(
     (format: "text" | "html") => {
       if (!calculated) {
         return
       }
       const localization = { language, texts: texts.output, formatNumber }
-      const content = exportResults(
-        format,
-        model,
-        calculated,
+      const content = exportResults(format, model, calculated, {
         localization,
-        eigenmodeText
-      )
+        subtitle: eigenmodeText,
+        showAll: false,
+        page: {
+          theme: "system",
+          results: sceneResults,
+          showNames,
+          baseSize,
+          label: texts.drawing,
+        },
+      })
       const extension = format === "html" ? "html" : "txt"
       const name = `${fileNameOf(modelName)}.${extension}`
       const file = { format, name, content }
@@ -175,7 +193,18 @@ export function App() {
         dispatch({ type: "results-written" })
       }
     },
-    [model, modelName, calculated, language, texts, formatNumber, eigenmodeText]
+    [
+      model,
+      modelName,
+      calculated,
+      language,
+      texts,
+      formatNumber,
+      eigenmodeText,
+      sceneResults,
+      showNames,
+      baseSize,
+    ]
   )
 
   const handleCommand = React.useCallback(
@@ -269,18 +298,6 @@ export function App() {
     [tool, model, viewport, viewSettings, pointer]
   )
   const highlightedNodeId = nodeToConnect(state, pointer)
-  const { grid, baseSize, showNames } = viewSettings
-  const scales = React.useMemo(
-    () => resultScales({ model, calculated: state.calculated, viewSettings }),
-    [model, state.calculated, viewSettings]
-  )
-  const sceneResults = React.useMemo(
-    () =>
-      results && shownResults.size > 0
-        ? { results, shown: shownResults, scales }
-        : null,
-    [results, shownResults, scales]
-  )
   const scene = React.useMemo(
     () => ({
       model,

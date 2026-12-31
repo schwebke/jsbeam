@@ -728,8 +728,14 @@ function finishCalculation(
   }
   const done = { ...state, calculation: null }
   if (outcome.type === "failed") {
+    const causes = causesOf(outcome.detail)
     return {
       ...done,
+      // The model may have been edited in the meantime
+      selection:
+        causes !== null && calculation.model === state.model
+          ? causes
+          : state.selection,
       status: { code: "calculation-failed" },
       notice: { type: "calculation-failed", detail: outcome.detail },
     }
@@ -744,6 +750,22 @@ function finishCalculation(
     status: {
       code: model === state.model ? "calculated" : "calculated-earlier-model",
     },
+  }
+}
+
+/** The objects that keep the model from being calculated, null if unknown. */
+function causesOf(detail: Message | null): Selection | null {
+  switch (detail?.code) {
+    case "kinematic":
+      return {
+        ...NO_SELECTION,
+        nodeIds: new Set(detail.movements.map(({ nodeId }) => nodeId)),
+      }
+    case "element-kinematic":
+    case "element-without-length":
+      return { ...NO_SELECTION, elementIds: new Set([detail.elementId]) }
+    default:
+      return null
   }
 }
 

@@ -210,6 +210,7 @@ function setUp(model: Model): {
           movable.includes(get(nodeDofs, node.id)[direction] - 1)
         ).map((direction) => ({
           node: displayName(node.label, nodeName(i)),
+          nodeId: node.id,
           direction,
         }))
       ),
@@ -248,10 +249,15 @@ function checkElement(
     throw new AnalysisError({
       code: "element-without-length",
       element: name(),
+      elementId: element.id,
     })
   }
   if (isElementKinematic(element)) {
-    throw new AnalysisError({ code: "element-kinematic", element: name() })
+    throw new AnalysisError({
+      code: "element-kinematic",
+      element: name(),
+      elementId: element.id,
+    })
   }
 }
 

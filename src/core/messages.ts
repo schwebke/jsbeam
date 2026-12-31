@@ -41,8 +41,16 @@ export type Message =
     }
   // Calculation
   | { readonly code: "no-dofs" }
-  | { readonly code: "element-without-length"; readonly element: string }
-  | { readonly code: "element-kinematic"; readonly element: string }
+  | {
+      readonly code: "element-without-length"
+      readonly element: string
+      readonly elementId: string
+    }
+  | {
+      readonly code: "element-kinematic"
+      readonly element: string
+      readonly elementId: string
+    }
   | {
       readonly code: "kinematic"
       /** Constraining all of these keeps the structure in place. */
@@ -68,6 +76,7 @@ export type Direction = "x" | "z" | "r"
 export interface Movement {
   /** Display name of the node. */
   readonly node: string
+  readonly nodeId: string
   readonly direction: Direction
 }
 

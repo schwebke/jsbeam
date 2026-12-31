@@ -76,7 +76,7 @@ describe("kinematic systems", () => {
     const error = errorOf(() => calculateStatic(model))
     expect(error).toEqual({
       code: "kinematic",
-      movements: [{ node: "'top' (node-2)", direction: "r" }],
+      movements: [{ node: "'top' (node-2)", nodeId: "b", direction: "r" }],
     })
     expect(() => calculateStatic(model)).toThrow(
       "The structure is kinematic: 'top' (node-2) can rotate freely"
@@ -202,6 +202,7 @@ describe("models that cannot be calculated", () => {
     expect(errorOf(() => calculateStatic(model))).toEqual({
       code: "element-without-length",
       element: "beam-1",
+      elementId: model.elements[0].id,
     })
   })
 

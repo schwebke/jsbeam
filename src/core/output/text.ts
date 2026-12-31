@@ -1,20 +1,31 @@
 import type { Results } from "../analysis.ts"
 import type { Model } from "../model.ts"
 import {
+  CLI_TEXTS,
   collectContent,
   endValues,
-  localizationOf,
-  type LocalizedOptions,
+  type Localization,
+  type OutputOptions,
 } from "./content.ts"
+import { formatNumber } from "./format-number.ts"
+
+export interface TextOptions extends OutputOptions {
+  /** Written below the title. */
+  readonly subtitle?: string
+  /** The output is the same as that of JBeam's CLI if missing. */
+  readonly localization?: Localization
+}
+
+const JBEAM = { texts: CLI_TEXTS, formatNumber }
 
 /** Results as plain text, by default the same as JBeam's in English. */
 export function formatText(
   model: Model,
   results: Results,
-  options: LocalizedOptions
+  options: TextOptions
 ): string {
   const content = collectContent(model, results, options)
-  const { texts, formatNumber } = localizationOf(options)
+  const { texts, formatNumber } = options.localization ?? JBEAM
   const lines = [texts.title, "", ""]
   if (options.subtitle !== undefined) {
     lines.push(`   ${options.subtitle}`, "")

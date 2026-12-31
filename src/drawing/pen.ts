@@ -7,6 +7,26 @@ const THICK_LINE = 3
 
 export const DRAWING_FONT = '14.4px "Inter Variable", sans-serif'
 
+/** What the pen needs of a canvas. */
+export type DrawingContext = Pick<
+  CanvasRenderingContext2D,
+  | "fillStyle"
+  | "strokeStyle"
+  | "lineWidth"
+  | "lineCap"
+  | "lineJoin"
+  | "font"
+  | "beginPath"
+  | "moveTo"
+  | "lineTo"
+  | "closePath"
+  | "arc"
+  | "setLineDash"
+  | "stroke"
+  | "fill"
+  | "fillText"
+>
+
 /**
  * Draws from a current position. It takes world coordinates, or base units (`b`
  * in the names), whose size on the screen does not depend on the zoom.
@@ -14,7 +34,7 @@ export const DRAWING_FONT = '14.4px "Inter Variable", sans-serif'
 export class Pen {
   readonly palette: Palette
   color: string
-  private readonly context: CanvasRenderingContext2D
+  private readonly context: DrawingContext
   private readonly viewport: Viewport
   private readonly baseSize: number
   private readonly pixelRatio: number
@@ -22,7 +42,7 @@ export class Pen {
   private y = 0
 
   constructor(
-    context: CanvasRenderingContext2D,
+    context: DrawingContext,
     viewport: Viewport,
     baseSize: number,
     palette: Palette,

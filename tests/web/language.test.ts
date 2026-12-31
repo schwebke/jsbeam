@@ -43,8 +43,8 @@ describe("German messages", () => {
       message({
         code: "kinematic",
         movements: [
-          { node: "node-1", direction: "r" },
-          { node: "'A' (node-2)", direction: "x" },
+          { node: "node-1", nodeId: "n", direction: "r" },
+          { node: "'A' (node-2)", nodeId: "n", direction: "x" },
         ],
       })
     ).toBe(

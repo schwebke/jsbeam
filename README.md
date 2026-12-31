@@ -22,7 +22,7 @@ items of the same menu choose what is drawn, "show information" in the toolbar g
 the numbers of the object you click, and "write to ..." shows them as text or HTML in a new
 tab, where they can be downloaded. Objects
 without a label are called `node-1` or `beam-1` there: "Preferences - show names" shows
-these names in the drawing.
+these names in the drawing. HTML results come with a drawing that has them.
 
 "Save" keeps a model in this browser only. Use "download" to get a file.
 
