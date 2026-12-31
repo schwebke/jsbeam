@@ -11,14 +11,20 @@ node cli/jsbeam.ts -f json -a modal model.json > modes.json  # all eigenmodes
 ```
 
 `node cli/jsbeam.ts --help` lists all options. They are the same as those of
-JBeam's CLI. Model files can be compressed (`.json.gz`).
+JBeam's CLI, plus the format `html-classic`. Model files can be compressed (`.json.gz`).
 
 If something is wrong with the arguments or the model, the CLI writes a message to
 standard error and ends with exit code 1.
 
 ## Text and HTML
 
-The same as JBeam's output in English, with three decimals. Only nodes and elements
+Text is the same as JBeam's output in English, with three decimals.
+
+HTML shows the same numbers in the style of the web application, in light colours.
+`-f html-classic` writes JBeam's HTML instead. The tests use it for the comparison
+with JBeam.
+
+Only nodes and elements
 with a label are included, unless `--show-all` is given. Modal analysis shows the
 first eigenmode only.
 

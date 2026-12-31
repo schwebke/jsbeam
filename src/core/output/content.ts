@@ -20,7 +20,7 @@ export interface OutputTexts {
 }
 
 /** The texts of JBeam's CLI. */
-const CLI_TEXTS: OutputTexts = {
+export const CLI_TEXTS: OutputTexts = {
   title: "JBeam Results",
   supportReactions: "Support Reactions",
   node: "Node",
@@ -30,7 +30,7 @@ const CLI_TEXTS: OutputTexts = {
   truss: "Truss",
 }
 
-/** What the output looks like in a language other than that of the CLI. */
+/** For the output of the application, which follows its language. */
 export interface Localization {
   /** Language tag, such as "de". */
   readonly language: string
@@ -41,17 +41,17 @@ export interface Localization {
 export interface OutputOptions {
   /** Include nodes and elements without a label. */
   readonly showAll: boolean
+}
+
+export interface LocalizedOptions extends OutputOptions {
   /** Written below the title. */
   readonly subtitle?: string
-  /** The output is the same as JBeam's CLI writes in English if missing. */
+  /** Missing for the CLI, which has JBeam's English texts and numbers. */
   readonly localization?: Localization
 }
 
-export function textsAndFormat({ localization }: OutputOptions) {
-  return {
-    texts: localization?.texts ?? CLI_TEXTS,
-    formatNumber: localization?.formatNumber ?? formatNumber,
-  }
+export function localizationOf({ localization }: LocalizedOptions) {
+  return localization ?? { language: "en", texts: CLI_TEXTS, formatNumber }
 }
 
 /** What the text and HTML output shows. */

@@ -7,7 +7,7 @@ import { describe, expect, test } from "vitest"
 import { calculateModal, calculateStatic } from "../../src/core/analysis.ts"
 import { JBEAM_STOP_CONDITIONS } from "../../src/core/math/eigen.ts"
 import type { Model } from "../../src/core/model.ts"
-import { formatHtml } from "../../src/core/output/html.ts"
+import { formatClassicHtml } from "../../src/core/output/html-classic.ts"
 import { formatJson } from "../../src/core/output/json.ts"
 import { formatText } from "../../src/core/output/text.ts"
 import { readReference, referenceModel } from "./helpers.ts"
@@ -189,7 +189,7 @@ describe("modal analysis with JBeam's stop conditions", () => {
   })
 })
 
-describe("text and HTML output", () => {
+describe("text and classic HTML output", () => {
   test.each([
     "ebbeam-hinges",
     "example-tutorial1",
@@ -210,7 +210,7 @@ describe("text and HTML output", () => {
       expect(normalize(formatText(model, results, { showAll }))).toBe(
         expected("txt")
       )
-      expect(normalize(formatHtml(model, results, { showAll }))).toBe(
+      expect(normalize(formatClassicHtml(model, results, { showAll }))).toBe(
         expected("html")
       )
     }

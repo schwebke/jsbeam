@@ -1,3 +1,6 @@
+import { escapeHtml } from "../core/output/escape-html.ts"
+import { htmlStyle } from "../core/output/html.ts"
+
 /** Results as they are written to a file. */
 export interface ResultsFile {
   readonly format: "text" | "html"
@@ -16,7 +19,9 @@ export function resultsPage(
 ): string {
   const type = format === "html" ? "text/html" : "text/plain"
   const bar = `<style>
-#download { position: sticky; top: 0; padding: 8px; background: white; }
+#download { position: sticky; top: 0; padding: 0.5rem 0; background: var(--background); text-align: right; }
+#download button { height: 2.4rem; padding: 0 0.75rem; border: 1px solid var(--border); background: var(--background); color: var(--foreground); font: inherit; font-weight: 500; }
+#download button:hover { background: var(--muted); }
 @media print { #download { display: none; } }
 </style>
 <div id="download"><button type="button">${escapeHtml(downloadLabel)}</button></div>
@@ -39,6 +44,7 @@ document.querySelector("#download button").onclick = () => {
 <head>
 <meta charset="utf-8">
 <title>${escapeHtml(name)}</title>
+${htmlStyle("system")}
 </head>
 <body>
 ${bar}
@@ -63,11 +69,4 @@ export function openPage(html: string): boolean {
 /** A string literal that cannot end the script it is part of. */
 function scriptString(text: string): string {
   return JSON.stringify(text).replaceAll("<", "\\u003c")
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
 }

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Command line interface: calculates a model file and writes the results. The
- * options and the text and HTML output are the same as those of JBeam's CLI.
+ * options and the text output are the same as those of JBeam's CLI. So is the
+ * HTML output with the format "html-classic".
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { gunzipSync } from "node:zlib"
@@ -15,6 +16,7 @@ import {
 import { FileFormatError, readModel } from "../src/core/file-format.ts"
 import { formatMessage } from "../src/core/messages.ts"
 import type { Model } from "../src/core/model.ts"
+import { formatClassicHtml } from "../src/core/output/html-classic.ts"
 import { formatHtml } from "../src/core/output/html.ts"
 import { formatJson } from "../src/core/output/json.ts"
 import { formatText } from "../src/core/output/text.ts"
@@ -25,7 +27,8 @@ Usage: node cli/jsbeam.ts [OPTIONS] INPUT_FILE
 OPTIONS:
   -i, --input FILE       Input JSON model file (.json or .json.gz)
   -o, --output FILE      Output results file (default: console)
-  -f, --format FORMAT    Output format: text|html|json (default: text)
+  -f, --format FORMAT    Output format: text|html|html-classic|json
+                         (default: text, html-classic looks as in JBeam)
   -a, --analysis TYPE    Analysis type: static|modal (default: static)
   -s, --show-all         Show all items including unlabeled ones with JSON IDs
                          (JSON output always contains all items)
@@ -39,7 +42,8 @@ Examples:
   node cli/jsbeam.ts -f json -a modal model.json  # Full precision, all eigenmodes
   node cli/jsbeam.ts --show-all model.json  # Include unlabeled items`
 
-type Format = "text" | "html" | "json"
+const FORMATS = ["text", "html", "html-classic", "json"] as const
+type Format = (typeof FORMATS)[number]
 type AnalysisType = "static" | "modal"
 
 interface Options {
@@ -94,12 +98,13 @@ function parseArguments(args: readonly string[]): Options {
       case "-f":
       case "--format": {
         const format = valueAfter(arg, "output format")
-        if (format !== "text" && format !== "html" && format !== "json") {
+        const known = FORMATS.find((name) => name === format)
+        if (known === undefined) {
           throw new Error(
-            `Invalid output format: ${format}. Use 'text', 'html' or 'json'`
+            `Invalid output format: ${format}. Use 'text', 'html', 'html-classic' or 'json'`
           )
         }
-        options.format = format
+        options.format = known
         break
       }
       case "-a":
@@ -201,9 +206,14 @@ function formatResults(
   // Like JBeam, text and HTML only show the first eigenmode
   const results =
     calculated.analysis === "modal" ? calculated.eigenmodes[0] : calculated
-  return format === "html"
-    ? formatHtml(model, results, { showAll })
-    : formatText(model, results, { showAll })
+  switch (format) {
+    case "html":
+      return formatHtml(model, results, { showAll })
+    case "html-classic":
+      return formatClassicHtml(model, results, { showAll })
+    case "text":
+      return formatText(model, results, { showAll })
+  }
 }
 
 const args = process.argv.slice(2)

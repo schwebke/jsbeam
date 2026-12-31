@@ -77,6 +77,8 @@ hinge, in light and dark mode.
 - The animation only changes the scale of the displacement. It runs in
   `drawing-area.tsx`, without changing the state.
 - Distributed loads are hidden while results are visible.
+- Exported HTML has the style of the application, light or dark as in the system. The
+  colours in `core/output/html.ts` are copies of those in `index.css`.
 - Exported results open in a new tab. If the browser blocks it, they are downloaded
   right away.
 - Eigenmodes are counted from 0, as in JBeam.

@@ -15,10 +15,9 @@ export function exportResults(
   subtitle: string | undefined
 ): string {
   const showAll = ![...model.nodes, ...model.elements].some(hasLabel)
-  const write = format === "html" ? formatHtml : formatText
-  return write(model, resultsOf(calculated), {
-    showAll,
-    subtitle,
-    localization,
-  })
+  const results = resultsOf(calculated)
+  const options = { showAll, subtitle, localization }
+  return format === "html"
+    ? formatHtml(model, results, { ...options, theme: "system" })
+    : formatText(model, results, options)
 }

@@ -52,14 +52,25 @@ test("reads compressed models and writes files", () => {
   const input = join(directory, "model.json.gz")
   const output = join(directory, "results.html")
   writeFileSync(input, gzipSync(readFileSync(truss)))
-  const { status, stdout } = run("-i", input, "-o", output, "-f", "html", "-s")
+  const { status, stdout } = run(
+    ...["-i", input, "-o", output, "-f", "html-classic", "-s"]
+  )
   expect(status).toBe(0)
-  expect(stdout).toContain(`Exporting results to: ${output} (format: html)`)
+  expect(stdout).toContain(
+    `Exporting results to: ${output} (format: html-classic)`
+  )
   const expected = new URL(
     "../reference/results/truss.all.html",
     import.meta.url
   )
   expect(readFileSync(output, "utf8")).toBe(readFileSync(expected, "utf8"))
+})
+
+test("writes HTML in the style of the application", () => {
+  const { status, stdout } = run("-f", "html", truss)
+  expect(status).toBe(0)
+  expect(stdout).toContain("<!doctype html>")
+  expect(stdout).not.toContain("bgcolor")
 })
 
 test("shows warnings", () => {
@@ -79,7 +90,10 @@ test("shows warnings", () => {
 test.each([
   [["-x"], "Unknown argument: -x"],
   [["a.json", "b.json"], "Unknown argument: b.json"],
-  [["-f", "pdf"], "Invalid output format: pdf. Use 'text', 'html' or 'json'"],
+  [
+    ["-f", "pdf"],
+    "Invalid output format: pdf. Use 'text', 'html', 'html-classic' or 'json'",
+  ],
   [["-a"], "Missing analysis type after -a"],
   [["-s"], "No input file specified"],
   [["missing.json"], "Input file not found: missing.json"],

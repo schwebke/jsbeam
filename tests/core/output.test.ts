@@ -1,6 +1,7 @@
 import { expect, test } from "vitest"
 import { calculateStatic } from "../../src/core/analysis.ts"
 import { formatNumber } from "../../src/core/output/format-number.ts"
+import { formatClassicHtml } from "../../src/core/output/html-classic.ts"
 import { formatHtml } from "../../src/core/output/html.ts"
 import { ebBeam, node } from "./helpers.ts"
 
@@ -20,12 +21,28 @@ test.each([
   expect(formatNumber(value)).toBe(text)
 })
 
-test("labels cannot break the HTML output", () => {
+test.each([formatHtml, formatClassicHtml])(
+  "labels cannot break the output of %o",
+  (format) => {
+    const model = {
+      nodes: [{ ...node("a", 0, 0, "xzr"), label: "<b>A&B" }, node("b", 1, 0)],
+      elements: [ebBeam("a", "b")],
+    }
+    const html = format(model, calculateStatic(model), { showAll: false })
+    expect(html).toContain("'&lt;b&gt;A&amp;B' (node-1)")
+    expect(html).not.toContain("<b>")
+  }
+)
+
+test("HTML is light, unless it should follow the system", () => {
   const model = {
-    nodes: [{ ...node("a", 0, 0, "xzr"), label: "<b>A&B" }, node("b", 1, 0)],
+    nodes: [node("a", 0, 0, "xzr"), node("b", 1, 0)],
     elements: [ebBeam("a", "b")],
   }
-  const html = formatHtml(model, calculateStatic(model), { showAll: false })
-  expect(html).toContain("'&lt;b&gt;A&amp;B' (node-1)")
-  expect(html).not.toContain("<b>")
+  const results = calculateStatic(model)
+  const light = formatHtml(model, results, { showAll: true })
+  expect(light).toContain("color-scheme: light;")
+  expect(light).not.toContain("dark")
+  const system = formatHtml(model, results, { showAll: true, theme: "system" })
+  expect(system).toContain("prefers-color-scheme: dark")
 })

@@ -3,18 +3,18 @@ import type { Model } from "../model.ts"
 import {
   collectContent,
   endValues,
-  textsAndFormat,
-  type OutputOptions,
+  localizationOf,
+  type LocalizedOptions,
 } from "./content.ts"
 
 /** Results as plain text, by default the same as JBeam's in English. */
 export function formatText(
   model: Model,
   results: Results,
-  options: OutputOptions
+  options: LocalizedOptions
 ): string {
   const content = collectContent(model, results, options)
-  const { texts, formatNumber } = textsAndFormat(options)
+  const { texts, formatNumber } = localizationOf(options)
   const lines = [texts.title, "", ""]
   if (options.subtitle !== undefined) {
     lines.push(`   ${options.subtitle}`, "")

@@ -8,8 +8,8 @@ cannot change unnoticed.
 - `results/`: JBeam's results as `<model>.static.json` and `<model>.modal.json`,
   in the format described in JBeam's
   [json-results.md](https://github.com/schwebke/jbeam/blob/master/doc/architecture/json-results.md),
-  and for some models as text and HTML: `<model>.labeled.*` with labeled items
-  only, `<model>.all.*` with all items
+  and for some models as text and HTML (`html-classic` in JSBeam's CLI):
+  `<model>.labeled.*` with labeled items only, `<model>.all.*` with all items
 
 ## Origin
 

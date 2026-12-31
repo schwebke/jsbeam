@@ -18,7 +18,7 @@ extension `.ts`, as Node runs the source directly.
 | `messages.ts` | Errors and warnings |
 | `rules.ts` | Which values are allowed, shared by files and dialogs |
 | `names.ts` | How nodes and elements are named in results |
-| `output/` | Results as text, HTML and JSON |
+| `output/` | Results as text, HTML and JSON. `html-classic.ts` writes JBeam's HTML |
 
 ```ts
 const { model, warnings } = readModel(text)

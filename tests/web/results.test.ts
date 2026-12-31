@@ -380,7 +380,7 @@ describe("export", () => {
     const file = { format: "html", name: "a.html", content: html } as const
     const shown = resultsPage(file, "en", "Get")
     expect(shown.match(/<body>/g)).toHaveLength(1)
-    const [literal] = /"\\u003chtml.*?(?<!\\)"/.exec(shown)!
+    const [literal] = /"\\u003c!doctype.*?(?<!\\)"/.exec(shown)!
     expect(JSON.parse(literal)).toBe(html)
   })
 
