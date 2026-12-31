@@ -10,6 +10,8 @@ extension `.ts`, as Node runs the source directly.
 | `model.ts` | The model: nodes and elements with their inputs |
 | `analysis.ts` | Static and modal analysis of a model |
 | `element.ts` | Matrices and stress resultants of a single element |
+| `deflection.ts` | Deflections along an element |
+| `extremes.ts` | Largest and smallest values along an element |
 | `mechanism.ts` | Finds nodes that can move freely |
 | `math/` | Matrices, linear equations, eigenvalues |
 | `file-format.ts` | Reads and writes model files |
@@ -69,5 +71,8 @@ Files can use any IDs. When writing, nodes and elements are numbered by position
   relative 1e-9.
 - `core/analysis.test.ts` covers the cases where JSBeam differs from JBeam on
   purpose.
+- `core/results-along-elements.test.ts` covers deflections and extreme values. JBeam's
+  JSON results do not have them, so they are checked for consistency and against
+  textbook formulas.
 - The others cover the file format, the output, the CLI and the
   [web application](app.md#tests).

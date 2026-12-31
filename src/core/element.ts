@@ -67,6 +67,8 @@ export interface ElementResult {
    * those of the nodes.
    */
   readonly endDisplacements: Vector
+  /** Displacements of its nodes, also in local coordinates. */
+  readonly nodeDisplacements: Vector
 }
 
 /** Normal force at the relative position f, from 0 (start) to 1 (end). */
@@ -280,10 +282,11 @@ function transformation(n1: Node, n2: Node): Matrix {
 export function calculateElementResult(
   element: Element,
   matrices: ElementMatrices,
-  nodeDisplacements: Vector
+  globalDisplacements: Vector
 ): ElementResult {
   const { a, Sl, Ll, condensation } = matrices
-  const vl = multiplyVector(a, nodeDisplacements)
+  const vl = multiplyVector(a, globalDisplacements)
+  const nodeDisplacements = [...vl]
 
   // The true displacements of the element's ends at hinges
   if (condensation) {
@@ -309,5 +312,6 @@ export function calculateElementResult(
     Vk: Rl[4],
     Mk: Rl[5],
     endDisplacements: vl,
+    nodeDisplacements,
   }
 }

@@ -3,13 +3,12 @@ import type { Model } from "../model.ts"
 import {
   collectContent,
   endValues,
-  TEXTS,
+  textsAndFormat,
   type OutputOptions,
 } from "./content.ts"
-import { formatNumber } from "./format-number.ts"
 
 /**
- * Results as HTML, the same as JBeam's in English, except that special
+ * Results as HTML, by default the same as JBeam's in English, except that special
  * characters in labels are escaped.
  */
 export function formatHtml(
@@ -18,22 +17,31 @@ export function formatHtml(
   options: OutputOptions
 ): string {
   const content = collectContent(model, results, options)
+  const { localization, subtitle } = options
+  const { texts, formatNumber } = textsAndFormat(options)
+  const valueCell = (value: number) =>
+    `<td align=right bgcolor=#CCFFCC>${formatNumber(value)}</td>`
+
   const lines = [
-    "<html>",
-    "<head>",
+    ...(localization
+      ? [`<html lang="${localization.language}">`, "<head>", CHARSET]
+      : ["<html>", "<head>"]),
     "<title>",
-    TEXTS.title,
+    texts.title,
     "</title>",
     "</head>",
     "<body>",
     "",
-    `<h1>${TEXTS.title}</h1>`,
+    `<h1>${texts.title}</h1>`,
   ]
+  if (subtitle !== undefined) {
+    lines.push(`<p>${escapeHtml(subtitle)}</p>`)
+  }
 
   lines.push(
-    heading(TEXTS.supportReactions),
+    heading(texts.supportReactions),
     TABLE,
-    `<tr>${rowHeader(TEXTS.node)}${["Fx", "Fz", "M"].map(header).join("")}</tr>`
+    `<tr>${rowHeader(texts.node)}${["Fx", "Fz", "M"].map(header).join("")}</tr>`
   )
   for (const { name, result } of content.supports) {
     lines.push("<tr>", nameCell(name))
@@ -48,9 +56,9 @@ export function formatHtml(
 
   if (model.nodes.length > 0) {
     lines.push(
-      heading(TEXTS.nodalDisplacements),
+      heading(texts.nodalDisplacements),
       TABLE,
-      `<tr>${rowHeader(TEXTS.node)}${["dx", "dz", "dr"].map(header).join("")}</tr>`
+      `<tr>${rowHeader(texts.node)}${["dx", "dz", "dr"].map(header).join("")}</tr>`
     )
   }
   for (const { name, result } of content.nodes) {
@@ -67,9 +75,9 @@ export function formatHtml(
   if (content.beams.length > 0) {
     lines.push(
       "",
-      heading(TEXTS.stressResultants),
+      heading(texts.stressResultants),
       TABLE,
-      `<tr>${rowHeader("EB-beam")}`,
+      `<tr>${rowHeader(texts.beam)}`,
       ...["Ni", "Vi", "Mi", "Nk", "Vk"].map(header),
       `${header("Mk")}</tr>`
     )
@@ -82,7 +90,7 @@ export function formatHtml(
   lines.push("</table>")
 
   if (content.trusses.length > 0) {
-    lines.push(TABLE, `<tr>${rowHeader("Truss")}${header("N")}</tr>`)
+    lines.push(TABLE, `<tr>${rowHeader(texts.truss)}${header("N")}</tr>`)
   }
   for (const { name, result } of content.trusses) {
     lines.push(
@@ -93,6 +101,9 @@ export function formatHtml(
   lines.push("</table>", "</body>", "</html>")
   return lines.join("\n") + "\n"
 }
+
+// JBeam's output does not have it, and needs none as long as it is in English
+const CHARSET = '<meta charset="utf-8">'
 
 const TABLE = "<table cellpadding=5>"
 
@@ -109,13 +120,12 @@ function header(text: string): string {
 }
 
 function nameCell(name: string): string {
-  const escaped = name
+  return `<td bgcolor=#00FFFF>${escapeHtml(name)}</td>`
+}
+
+function escapeHtml(text: string): string {
+  return text
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-  return `<td bgcolor=#00FFFF>${escaped}</td>`
-}
-
-function valueCell(value: number): string {
-  return `<td align=right bgcolor=#CCFFCC>${formatNumber(value)}</td>`
 }

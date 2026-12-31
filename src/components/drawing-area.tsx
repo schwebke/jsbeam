@@ -16,6 +16,11 @@ const CLICK_TOLERANCE = 4
 const WHEEL_STEP_PIXELS = 100
 const WHEEL_STEP_LINES = 3
 
+/** Duration in milliseconds, the same as in JBeam. */
+const ANIMATION_CYCLE = 2000
+
+type SceneToDraw = Omit<Scene, "palette" | "formatNumber">
+
 interface Press {
   readonly button: number
   readonly start: ScreenPoint
@@ -26,6 +31,7 @@ interface Press {
 export function DrawingArea({
   scene,
   cursor,
+  isAnimated,
   onResize,
   onPointer,
   onClick,
@@ -37,8 +43,10 @@ export function DrawingArea({
   onToolDragEnd,
   onWheel,
 }: {
-  scene: Omit<Scene, "palette" | "formatNumber">
-  cursor: "default" | "crosshair"
+  scene: SceneToDraw
+  cursor: "default" | "crosshair" | "pointer"
+  /** Lets the displacement swing. */
+  isAnimated: boolean
   onResize: (size: Size) => void
   /** Null when the pointer has left the drawing area. */
   onPointer: (point: ScreenPoint | null) => void
@@ -85,12 +93,26 @@ export function DrawingArea({
       element.height = pixelHeight
     }
     const palette = resolvedTheme === "dark" ? DARK_PALETTE : LIGHT_PALETTE
-    drawScene(
-      element.getContext("2d")!,
-      { ...scene, palette, formatNumber },
-      pixelRatio
-    )
-  }, [scene, resolvedTheme, formatNumber, fontLoaded])
+    const draw = (amplitude: number) =>
+      drawScene(
+        element.getContext("2d")!,
+        { ...withAmplitude(scene, amplitude), palette, formatNumber },
+        pixelRatio
+      )
+    if (!isAnimated) {
+      draw(1)
+      return
+    }
+    let request = 0
+    const drawFrame = () => {
+      // The phase follows the clock, so it goes on when the scene changes
+      const phase = (performance.now() / ANIMATION_CYCLE) * 2 * Math.PI
+      draw(Math.sin(phase))
+      request = requestAnimationFrame(drawFrame)
+    }
+    drawFrame()
+    return () => cancelAnimationFrame(request)
+  }, [scene, isAnimated, resolvedTheme, formatNumber, fontLoaded])
 
   // React's own wheel listeners are passive and cannot prevent scrolling
   React.useEffect(() => {
@@ -186,6 +208,19 @@ export function DrawingArea({
       />
     </div>
   )
+}
+
+function withAmplitude(scene: SceneToDraw, amplitude: number): SceneToDraw {
+  const { results } = scene
+  if (results === null || amplitude === 1) {
+    return scene
+  }
+  const { scales } = results
+  const displacementScale = scales.displacementScale * amplitude
+  return {
+    ...scene,
+    results: { ...results, scales: { ...scales, displacementScale } },
+  }
 }
 
 function pointOf(event: React.PointerEvent): ScreenPoint {

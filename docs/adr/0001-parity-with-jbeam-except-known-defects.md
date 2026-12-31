@@ -42,3 +42,8 @@ We also deviate where a browser or today's habits call for it:
 - Undoing an edit brings back the results of the model. JBeam has no undo.
 - A calculation can be cancelled.
 - Results exported from the application follow the chosen language, for labels and numbers. If no object has a label, all of them are exported, where JBeam writes an almost empty file. For eigenmodes, the number and frequency are included.
+- Results can be exported only after a calculation. JBeam then runs a static one without saying so.
+- Animating shows the displacement, as nothing else moves. In JBeam, nothing happens if it is switched off.
+- The number and frequency of the eigenmode stay in the status line while it is shown. In JBeam, the next action replaces them.
+- The position of the extreme deflection is found by bisection. JBeam uses the secant method, which can fail to converge and then leaves out the extreme value.
+- Results of EBS beams are drawn once. JBeam draws them twice, so their half-transparent diagrams are darker than those of EB beams.

@@ -42,3 +42,19 @@ export function createNumberFormatter(
   })
   return (value) => format.format(value)
 }
+
+/**
+ * Four significant digits, as in JBeam's info dialog. Digits after the twelfth
+ * decimal are rounding errors.
+ */
+export function createSignificantFormatter(
+  language: Language
+): (value: number) => string {
+  const format = new Intl.NumberFormat(language, {
+    minimumSignificantDigits: 4,
+    maximumSignificantDigits: 4,
+    signDisplay: "negative",
+  })
+  return (value) =>
+    format.format(Math.abs(value) < 1 ? Number(value.toFixed(12)) : value)
+}

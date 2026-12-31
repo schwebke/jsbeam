@@ -1,6 +1,8 @@
 import * as React from "react"
 
-import type { Command } from "@/app/commands"
+import type { Availability, Command } from "@/app/commands"
+import { exportResults } from "@/app/export-results"
+import { infoSections } from "@/app/info"
 import { firstObjectName, propertyFields } from "@/app/properties"
 import {
   ModelFileError,
@@ -8,15 +10,18 @@ import {
   readModelText,
   type ModelFile,
 } from "@/app/read-model-file"
-import { settingFields } from "@/app/settings"
+import { adjustEntries, settingFields } from "@/app/settings"
 import {
   commandOfTool,
+  currentResults,
   hasUnsavedChanges,
   nodeToConnect,
   reduce,
   restoreState,
+  resultScales,
   snapPoint,
   toolRubberBand,
+  type Tool,
 } from "@/app/state"
 import { CurrentWorkStorage, StoredModels } from "@/app/storage"
 import { compress, download, fileNameOf, zipModels } from "@/app/write-files"
@@ -24,6 +29,7 @@ import { AboutDialog } from "@/components/about-dialog"
 import { ConfirmDialog, OutdatedDialog } from "@/components/confirm-dialog"
 import { DrawingArea } from "@/components/drawing-area"
 import { FormDialog } from "@/components/form-dialog"
+import { InfoDialog } from "@/components/info-dialog"
 import { useLanguage } from "@/components/language-provider"
 import { MainMenu } from "@/components/main-menu"
 import { NoticeDialog } from "@/components/notice-dialog"
@@ -31,6 +37,7 @@ import { OpenDialog } from "@/components/open-dialog"
 import { SaveAsDialog } from "@/components/save-as-dialog"
 import { StatusLine } from "@/components/status-line"
 import { Toolbar } from "@/components/toolbar"
+import { useCalculation } from "@/components/use-calculation"
 import { useCurrentWork } from "@/components/use-current-work"
 import { useShortcuts } from "@/components/use-shortcuts"
 import { writeModel } from "@/core/file-format"
@@ -39,8 +46,20 @@ import { toWorld, type ScreenPoint, type Size } from "@/drawing/viewport"
 const currentWork = new CurrentWorkStorage(localStorage)
 const storedModels = new StoredModels(localStorage)
 
+function cursorOf(tool: Tool): "default" | "crosshair" | "pointer" {
+  switch (tool.type) {
+    case "node":
+    case "element":
+      return "crosshair"
+    case "info":
+      return "pointer"
+    default:
+      return "default"
+  }
+}
+
 export function App() {
-  const { texts } = useLanguage()
+  const { texts, language, formatNumber, formatSignificant } = useLanguage()
   const [state, dispatch] = React.useReducer(reduce, null, () =>
     restoreState(currentWork.load(), currentWork.loadView())
   )
@@ -48,12 +67,47 @@ export function App() {
   const fileInput = React.useRef<HTMLInputElement>(null)
 
   const { model, modelName, isStored, viewport, viewSettings, size } = state
-  const { tool, selection, dialog } = state
+  const { tool, selection, dialog, shownResults, isAnimated } = state
   const isUnsaved = hasUnsavedChanges(state)
   const canUndo = state.undoModels.length > 0
   const canRedo = state.redoModels.length > 0
 
+  const calculated = React.useMemo(
+    () => state.calculated.get(model),
+    [state.calculated, model]
+  )
+  const results = React.useMemo(
+    () => currentResults({ model, calculated: state.calculated }),
+    [state.calculated, model]
+  )
+  const hasResults = results !== null
+  const hasEigenmodes = calculated?.analysis === "modal"
+  const eigenmode = hasEigenmodes
+    ? {
+        index: calculated.index,
+        frequency: calculated.eigenmodes[calculated.index].frequency,
+      }
+    : null
+  const eigenmodeText =
+    eigenmode === null
+      ? undefined
+      : texts.eigenmode(eigenmode.index, formatSignificant(eigenmode.frequency))
+
+  const availability: Availability = React.useMemo(
+    () => ({ canUndo, canRedo, hasResults, hasEigenmodes }),
+    [canUndo, canRedo, hasResults, hasEigenmodes]
+  )
+  const switchedOn = React.useMemo(
+    () =>
+      new Set<Command>([
+        ...[...shownResults].map((kind) => `show-${kind}` as const),
+        ...(isAnimated ? (["animate-mode"] as const) : []),
+      ]),
+    [shownResults, isAnimated]
+  )
+
   useCurrentWork(currentWork, state, dispatch)
+  useCalculation(state.calculation, dispatch)
 
   const saveAs = React.useCallback(
     (name: string) => {
@@ -97,6 +151,30 @@ export function App() {
     [model, modelName]
   )
 
+  const writeResults = React.useCallback(
+    (format: "text" | "html") => {
+      if (!calculated) {
+        return
+      }
+      const localization = { language, texts: texts.output, formatNumber }
+      const content = exportResults(
+        format,
+        model,
+        calculated,
+        localization,
+        eigenmodeText
+      )
+      const name = fileNameOf(modelName)
+      if (format === "html") {
+        download(new Blob([content], { type: "text/html" }), `${name}.html`)
+      } else {
+        download(new Blob([content], { type: "text/plain" }), `${name}.txt`)
+      }
+      dispatch({ type: "results-written" })
+    },
+    [model, modelName, calculated, language, texts, formatNumber, eigenmodeText]
+  )
+
   const handleCommand = React.useCallback(
     (command: Command) => {
       dispatch({ type: "command", command })
@@ -115,9 +193,15 @@ export function App() {
         case "download-json-gz":
           void downloadModel(command === "download-json-gz")
           break
+        case "write-text":
+          writeResults("text")
+          break
+        case "write-html":
+          writeResults("html")
+          break
       }
     },
-    [modelName, askToSaveAs, downloadModel]
+    [modelName, askToSaveAs, downloadModel, writeResults]
   )
 
   const handleEscape = React.useCallback(() => dispatch({ type: "escape" }), [])
@@ -183,9 +267,21 @@ export function App() {
   )
   const highlightedNodeId = nodeToConnect(state, pointer)
   const { grid, baseSize } = viewSettings
+  const scales = React.useMemo(
+    () => resultScales({ model, calculated: state.calculated, viewSettings }),
+    [model, state.calculated, viewSettings]
+  )
+  const sceneResults = React.useMemo(
+    () =>
+      results && shownResults.size > 0
+        ? { results, shown: shownResults, scales }
+        : null,
+    [results, shownResults, scales]
+  )
   const scene = React.useMemo(
     () => ({
       model,
+      results: sceneResults,
       selectedNodeIds: selection.nodeIds,
       selectedElementIds: selection.elementIds,
       highlightedNodeId,
@@ -197,6 +293,7 @@ export function App() {
     }),
     [
       model,
+      sceneResults,
       selection,
       highlightedNodeId,
       viewport,
@@ -285,11 +382,24 @@ export function App() {
           />
         )
       }
+      case "info": {
+        const { group } = dialog
+        const name = firstObjectName(model, group)
+        return (
+          <InfoDialog
+            title={texts.info.title(group.type, name)}
+            description={eigenmodeText}
+            sections={results && infoSections(model, results, group)}
+            onClose={closeDialog}
+          />
+        )
+      }
       default:
         return (
           <FormDialog
             title={texts.settings[dialog.type]}
-            fields={settingFields(dialog.type, viewSettings)}
+            fields={settingFields(dialog.type, { ...viewSettings, ...scales })}
+            adjustEntries={adjustEntries}
             onSubmit={(changes) =>
               dispatch({ type: "settings-entered", changes })
             }
@@ -304,8 +414,8 @@ export function App() {
       <header className="flex flex-col gap-1 border-b pb-1">
         <div className="flex items-center justify-between gap-4 pr-2.5">
           <MainMenu
-            canUndo={canUndo}
-            canRedo={canRedo}
+            availability={availability}
+            switchedOn={switchedOn}
             onCommand={handleCommand}
           />
           <span className="truncate text-xs text-muted-foreground">
@@ -315,19 +425,15 @@ export function App() {
         </div>
         <Toolbar
           activeTool={commandOfTool(tool)}
-          canUndo={canUndo}
-          canRedo={canRedo}
+          availability={availability}
           onCommand={handleCommand}
         />
       </header>
       <main className="flex min-h-0 flex-1">
         <DrawingArea
           scene={scene}
-          cursor={
-            tool.type === "node" || tool.type === "element"
-              ? "crosshair"
-              : "default"
-          }
+          cursor={cursorOf(tool)}
+          isAnimated={isAnimated}
           onResize={handleResize}
           onPointer={setPointer}
           onClick={(point) => dispatch({ type: "click", point })}
@@ -342,7 +448,14 @@ export function App() {
           onWheel={handleWheel}
         />
       </main>
-      <StatusLine status={state.status} position={position} tool={tool} />
+      <StatusLine
+        status={state.status}
+        position={position}
+        tool={tool}
+        eigenmode={eigenmode}
+        isCalculating={state.calculation !== null}
+        onCancelCalculation={() => dispatch({ type: "cancel-calculation" })}
+      />
 
       <input
         ref={fileInput}

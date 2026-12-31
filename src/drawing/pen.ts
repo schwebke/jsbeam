@@ -59,12 +59,23 @@ export class Pen {
   }
 
   fillPolygon(ax: readonly number[], az: readonly number[]): void {
-    const { context } = this
-    context.beginPath()
-    ax.forEach((wx, n) => context.lineTo(this.screenX(wx), this.screenY(az[n])))
-    context.closePath()
-    context.fillStyle = this.color
-    context.fill()
+    this.path(ax, az)
+    this.context.closePath()
+    this.context.fillStyle = this.color
+    this.context.fill()
+  }
+
+  /** Not aligned to pixels, unlike other lines, as that would make steps. */
+  drawPolygon(ax: readonly number[], az: readonly number[]): void {
+    this.path(ax, az)
+    this.context.closePath()
+    this.stroke(NORMAL_LINE)
+  }
+
+  /** Lines from point to point, not aligned to pixels either. */
+  drawCurve(ax: readonly number[], az: readonly number[]): void {
+    this.path(ax, az)
+    this.stroke(NORMAL_LINE)
   }
 
   moveBRel(dbx: number, dby: number): void {
@@ -111,6 +122,13 @@ export class Pen {
   /** Base units to world. */
   baseScale(b: number): number {
     return (b * this.baseSize) / this.viewport.scale
+  }
+
+  private path(ax: readonly number[], az: readonly number[]): void {
+    this.context.beginPath()
+    ax.forEach((wx, n) =>
+      this.context.lineTo(this.screenX(wx), this.screenY(az[n]))
+    )
   }
 
   private screenX(wx: number): number {

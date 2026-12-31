@@ -1,9 +1,16 @@
 // Ported from JBeam's View.paint.
+import type { Results } from "../core/analysis.ts"
 import type { Element, Model, Node } from "../core/model.ts"
 import { drawElement } from "./draw-element.ts"
 import { drawNode } from "./draw-node.ts"
+import { drawElementResults } from "./draw-results.ts"
 import type { Palette } from "./palette.ts"
 import { Pen } from "./pen.ts"
+import {
+  elementsWithResults,
+  type ResultKind,
+  type ResultScales,
+} from "./results.ts"
 import {
   toScreen,
   toWorld,
@@ -19,8 +26,17 @@ export interface RubberBand {
   readonly to: ScreenPoint
 }
 
+export interface SceneResults {
+  readonly results: Results
+  /** There is at least one. */
+  readonly shown: ReadonlySet<ResultKind>
+  readonly scales: ResultScales
+}
+
 export interface Scene {
   readonly model: Model
+  /** Null if there are none, or none of them is shown. */
+  readonly results: SceneResults | null
   readonly selectedNodeIds: ReadonlySet<string>
   readonly selectedElementIds: ReadonlySet<string>
   /** The node that a click would use, if the active tool needs one. */
@@ -51,28 +67,42 @@ export function drawScene(
 
   const pen = new Pen(context, viewport, scene.baseSize, palette, pixelRatio)
   const nodes = new Map(model.nodes.map((node) => [node.id, node]))
+  const resultsById = new Map(
+    scene.results
+      ? elementsWithResults(model, scene.results.results).map(
+          (e) => [e.element.id, e] as const
+        )
+      : []
+  )
   const drawObjects = (
     elements: readonly Element[],
-    nodesToDraw: readonly Node[]
+    nodesToDraw: readonly Node[],
+    withResults: boolean
   ) => {
     for (const element of elements) {
       const n1 = nodes.get(element.startNodeId)
       const n2 = nodes.get(element.endNodeId)
       if (n1 && n2) {
-        drawElement(pen, element, n1, n2)
+        const elementResults = resultsById.get(element.id)
+        if (withResults && scene.results && elementResults) {
+          const { shown, scales } = scene.results
+          drawElementResults(pen, elementResults, shown, scales)
+        }
+        drawElement(pen, element, n1, n2, scene.results === null)
       }
     }
     for (const node of nodesToDraw) {
       drawNode(pen, node, scene.formatNumber)
     }
   }
-  drawObjects(model.elements, model.nodes)
+  drawObjects(model.elements, model.nodes, true)
 
   // Selected objects are drawn again on top
   pen.color = palette.selection
   drawObjects(
     model.elements.filter(({ id }) => scene.selectedElementIds.has(id)),
-    model.nodes.filter(({ id }) => scene.selectedNodeIds.has(id))
+    model.nodes.filter(({ id }) => scene.selectedNodeIds.has(id)),
+    false
   )
 
   const highlighted = nodes.get(scene.highlightedNodeId ?? "")

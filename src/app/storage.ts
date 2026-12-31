@@ -97,8 +97,8 @@ export class CurrentWorkStorage {
     } catch {
       // Not worth telling the user
     }
-    const viewport = numbersOf(view.viewport, DEFAULT_VIEWPORT)
-    const viewSettings = numbersOf(view.viewSettings, DEFAULT_VIEW_SETTINGS)
+    const viewport = valuesOf(view.viewport, DEFAULT_VIEWPORT)
+    const viewSettings = valuesOf(view.viewSettings, DEFAULT_VIEW_SETTINGS)
     return {
       viewport: viewport.scale > 0 ? viewport : DEFAULT_VIEWPORT,
       viewSettings:
@@ -121,12 +121,17 @@ function objectOf(value: unknown): JsonObject {
     : {}
 }
 
-function numbersOf<T extends object>(value: unknown, defaults: T): T {
+/** Takes over finite numbers and booleans, where the defaults have them, too. */
+function valuesOf<T extends object>(value: unknown, defaults: T): T {
   const object = objectOf(value)
-  const numbers = Object.keys(defaults)
-    .map((key) => [key, object[key]] as const)
-    .filter(([, number]) => Number.isFinite(number))
-  return { ...defaults, ...Object.fromEntries(numbers) }
+  const values = Object.entries(defaults)
+    .map(([key, standard]) => [key, object[key], typeof standard] as const)
+    .filter(
+      ([, value, type]) =>
+        typeof value === type && (type !== "number" || Number.isFinite(value))
+    )
+    .map(([key, value]) => [key, value] as const)
+  return { ...defaults, ...Object.fromEntries(values) }
 }
 
 export interface StoredModelInfo {

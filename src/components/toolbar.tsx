@@ -27,6 +27,7 @@ const GROUPS: readonly (readonly ToolbarCommand[])[] = [
 const TOOLS: ReadonlySet<Command> = new Set<Command>([
   "select",
   "select-window",
+  "info",
   "move",
   "pan",
   "zoom-window",
@@ -39,10 +40,10 @@ const TOOLS: ReadonlySet<Command> = new Set<Command>([
 
 export const Toolbar = React.memo(function Toolbar({
   activeTool,
-  canUndo,
-  canRedo,
+  availability,
   onCommand,
-}: Availability & {
+}: {
+  availability: Availability
   /** The command that chooses the active tool. */
   activeTool: Command
   onCommand: (command: Command) => void
@@ -62,7 +63,7 @@ export const Toolbar = React.memo(function Toolbar({
               key={command}
               command={command}
               pressed={TOOLS.has(command) ? command === activeTool : undefined}
-              isEnabled={isEnabled(command, { canUndo, canRedo })}
+              isEnabled={isEnabled(command, availability)}
               onCommand={onCommand}
             />
           ))}

@@ -56,37 +56,33 @@ export type Command =
   | "about"
 
 /** Shown, but disabled until they are implemented. */
-const NOT_IMPLEMENTED: ReadonlySet<Command> = new Set<Command>([
-  "info",
-  "calculate-static",
-  "calculate-modal",
-  "show-displacement",
-  "show-moment",
-  "show-normal-force",
-  "show-shear-force",
-  "next-mode",
-  "previous-mode",
-  "animate-mode",
-  "write-text",
-  "write-html",
-  "manual",
-])
+const NOT_IMPLEMENTED: ReadonlySet<Command> = new Set<Command>(["manual"])
 
 /** What decides if a command makes sense at the moment. */
 export interface Availability {
   readonly canUndo: boolean
   readonly canRedo: boolean
+  /** For the current model. */
+  readonly hasResults: boolean
+  readonly hasEigenmodes: boolean
 }
 
 export function isEnabled(
   command: Command,
-  { canUndo, canRedo }: Availability
+  { canUndo, canRedo, hasResults, hasEigenmodes }: Availability
 ): boolean {
   switch (command) {
     case "undo":
       return canUndo
     case "redo":
       return canRedo
+    case "next-mode":
+    case "previous-mode":
+      return hasEigenmodes
+    case "animate-mode":
+    case "write-text":
+    case "write-html":
+      return hasResults
     default:
       return !NOT_IMPLEMENTED.has(command)
   }

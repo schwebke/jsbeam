@@ -12,7 +12,8 @@ export function drawElement(
   pen: Pen,
   element: Element,
   n1: Node,
-  n2: Node
+  n2: Node,
+  showLoads: boolean
 ): void {
   const oldColor = pen.color
   // From start to end, and the normal: across it with length 1
@@ -29,9 +30,11 @@ export function drawElement(
     pen.moveBRel(1.5 * n.x, 1.5 * n.z)
     pen.drawDashedLineRel(r.x, r.z)
 
-    const { vi, vk, ni, nk } = element.distributedLoad
-    drawDistributedLoad(pen, n1, n2, n, vi, vk, pen.palette.load)
-    drawDistributedLoad(pen, n1, n2, n, ni, nk, pen.palette.loadAlong)
+    if (showLoads) {
+      const { vi, vk, ni, nk } = element.distributedLoad
+      drawDistributedLoad(pen, n1, n2, n, vi, vk, pen.palette.load)
+      drawDistributedLoad(pen, n1, n2, n, ni, nk, pen.palette.loadAlong)
+    }
     drawHinges(pen, element, n1, n2, { x: r.x / l, z: r.z / l }, n)
   }
 

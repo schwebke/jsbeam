@@ -1,8 +1,7 @@
 # Web application
 
-The application uses the [calculation core](core.md) for models and files. So far it
-draws, edits and stores models. Menu items and buttons that do not work yet, such as
-those for results, are disabled.
+The application uses the [calculation core](core.md) for models, files and results.
+The manual is not available yet, so its menu item is disabled.
 
 | Folder | Content |
 | --- | --- |
@@ -27,6 +26,9 @@ the state.
 | `properties.ts` | The properties of nodes and elements that dialogs change |
 | `settings.ts` | View settings and the sectional values of new elements |
 | `form.ts`, `number-input.ts` | Checks what is entered in dialogs |
+| `calculation.ts`, `calculation-worker.ts` | Runs a calculation, in a web worker |
+| `info.ts` | The results of a single object |
+| `export-results.ts` | Results as text and HTML |
 | `storage.ts` | Models in the browser's local storage |
 | `read-model-file.ts`, `write-files.ts` | Upload and download |
 
@@ -58,6 +60,24 @@ There is no automated comparison of images. After changing the drawing, look at
 the [test models](../tests/reference/models), which contain every support, load and
 hinge, in light and dark mode.
 
+## Results
+
+- **A calculation runs in a web worker**, one for each, so that it can be stopped at
+  any time. `calculation` in the state says what to calculate, and
+  `use-calculation.ts` starts and stops the worker accordingly.
+- **Results belong to a model.** `calculated` in the state has them for the current
+  model and for those that undo and redo return to. After an edit, there are none
+  until the next calculation. They are not kept in local storage.
+- **Automatic scales** are not stored, but follow from the results that are shown, see
+  `automaticScales` in `drawing/results.ts`. The largest displacement is drawn as
+  10 % of the structure's width or height, whichever is larger, and the largest value
+  of each stress resultant as 15 %. Entering a scale in the "view" dialog switches
+  this off for all of them.
+- The animation only changes the scale of the displacement. It runs in
+  `drawing-area.tsx`, without changing the state.
+- Distributed loads are hidden while results are visible.
+- Eigenmodes are counted from 0, as in JBeam.
+
 ## Mouse
 
 | Action | Effect |
@@ -72,6 +92,7 @@ What the left button does depends on the active tool:
 | --- | --- | --- |
 | Select | Select or deselect | Select window |
 | Node | Add a node on the snap grid, if the place is free | |
+| Info | Show the results of the object | |
 | Truss, EB beam, EBS beam | First node, then second node | From node to node |
 | Move, select window, pan, zoom window | First point, then second point | From the first to the second point |
 
@@ -82,7 +103,7 @@ What the left button does depends on the active tool:
 | Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z | Undo, redo |
 | Ctrl+S | Save |
 | Delete | Delete the selected objects |
-| Escape | Cancel the active tool, or else clear the selection |
+| Escape | Cancel the calculation, or else the active tool, or else clear the selection |
 
 They do nothing while a dialog or menu is open.
 
@@ -120,10 +141,12 @@ in `core/messages.ts` in English and in `i18n/messages-de.ts` in German.
 
 At the first visit, the browser's language is used, or English if it is neither
 English nor German. Language and theme are chosen in the "Preferences" menu and
-kept in local storage. Numbers follow the language, with three decimals.
+kept in local storage. Numbers follow the language, with three decimals. The info
+dialog shows four significant digits instead. Exported results have thousands
+separators, those of the CLI do not.
 
 ## Tests
 
-`tests/web` covers state, editing, dialogs' input, view calculations, files, storage
-and languages. It has its own
+`tests/web` covers state, editing, dialogs' input, view calculations, results, files,
+storage and languages. It has its own
 `tsconfig.web-tests.json`, as it needs the types of the browser.

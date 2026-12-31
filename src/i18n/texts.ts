@@ -1,10 +1,12 @@
 import type { Command, ShortcutCommand } from "../app/commands.ts"
 import type { FieldProblem } from "../app/form.ts"
+import type { InfoSectionId } from "../app/info.ts"
 import type { ObjectGroup, PropertyId } from "../app/properties.ts"
 import type { FileProblem } from "../app/read-model-file.ts"
 import type { SettingId, SettingsDialog } from "../app/settings.ts"
 import type { Status, Tool } from "../app/state.ts"
 import type { Message } from "../core/messages.ts"
+import type { OutputTexts } from "../core/output/content.ts"
 
 export type Menu =
   "file" | "edit" | "preferences" | "node" | "element" | "results" | "help"
@@ -51,6 +53,11 @@ export interface Texts {
   readonly drawing: string
   readonly tool: (tool: Tool) => string
   readonly status: (status: Status) => string
+  /** Shown in the status line during a calculation. */
+  readonly calculating: string
+  readonly cancelCalculation: string
+  /** Number and frequency of an eigenmode. */
+  readonly eigenmode: (index: number, frequency: string) => string
   readonly ok: string
   readonly cancel: string
   /** The name of a model that has none. */
@@ -70,6 +77,23 @@ export interface Texts {
       count: number,
       first: string
     ) => string
+  }
+  readonly info: {
+    readonly title: (type: ObjectGroup["type"], name: string) => string
+    readonly noResults: string
+    readonly sections: Readonly<Record<InfoSectionId, string>>
+    /** Of the values that are not just a symbol. */
+    readonly names: Readonly<Record<"maxDeflection" | "minDeflection", string>>
+    /** Between a value and its distance from the start of the element. */
+    readonly at: string
+  }
+  /** Results written to files. */
+  readonly output: OutputTexts
+  readonly calculationFailed: {
+    readonly title: string
+    readonly description: string
+    /** If there is no other explanation. */
+    readonly unknown: string
   }
   readonly discard: {
     readonly title: string

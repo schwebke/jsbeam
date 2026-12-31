@@ -93,7 +93,11 @@ describe("current work", () => {
     expect(work.loadView()).toEqual(defaults)
     const view = {
       viewport: { scale: 7, originX: 1, originY: 2 },
-      viewSettings: { ...DEFAULT_VIEW_SETTINGS, defaultEA: 3 },
+      viewSettings: {
+        ...DEFAULT_VIEW_SETTINGS,
+        defaultEA: 3,
+        automaticScales: false,
+      },
     }
     work.saveView(view)
     expect(work.loadView()).toEqual(view)

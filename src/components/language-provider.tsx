@@ -2,6 +2,7 @@ import * as React from "react"
 
 import {
   createNumberFormatter,
+  createSignificantFormatter,
   initialLanguage,
   TEXTS,
   type Language,
@@ -14,7 +15,10 @@ interface LanguageContextValue {
   readonly language: Language
   readonly setLanguage: (language: Language) => void
   readonly texts: Texts
+  /** Three decimals. */
   readonly formatNumber: (value: number) => string
+  /** Four significant digits. */
+  readonly formatSignificant: (value: number) => string
 }
 
 const LanguageContext = React.createContext<LanguageContextValue | undefined>(
@@ -39,6 +43,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       },
       texts: TEXTS[language],
       formatNumber: createNumberFormatter(language),
+      formatSignificant: createSignificantFormatter(language),
     }),
     [language]
   )

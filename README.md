@@ -8,14 +8,18 @@ JSBeam is the web port of [JBeam](https://github.com/schwebke/jbeam), a Java
 desktop application. It aims to behave like the original first and to improve on
 it afterwards.
 
-**Status:** early development. The web application draws and edits models, but
-cannot calculate them yet. The calculation works on the
-[command line](docs/cli.md).
+**Status:** early development. The web application draws, edits and calculates
+models. The manual is still missing. There is also a
+[command line interface](docs/cli.md).
 
 To try the web application, start it as described [below](#development). Draw a structure with the "Node" and "Element" menus, or
 upload one of the [test models](tests/reference/models) with "File - upload". It
 reads and writes JBeam's JSON files, also compressed as `.json.gz`. It is made for
 desktop browsers and a mouse.
+
+"Results - calculate static" and "modal analysis" calculate the model. The "show ..."
+items of the same menu choose what is drawn, "show information" in the toolbar gives
+the numbers of the object you click, and "write to ..." downloads them as a file.
 
 "Save" keeps a model in this browser only. Use "download" to get a file.
 
@@ -26,7 +30,7 @@ desktop browsers and a mouse.
   what stays the same, and where JSBeam differs on purpose
 - [Command line interface](docs/cli.md): usage and output formats
 - [Web application](docs/app.md): code structure, drawing, mouse,
-  keyboard, how models are kept, and languages
+  keyboard, results, how models are kept, and languages
 - [Calculation core](docs/core.md): code structure, file format and tests
 - [Reference results](tests/reference/README.md): test models with JBeam's
   results, which the calculation is checked against

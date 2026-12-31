@@ -106,6 +106,8 @@ export const en: Texts = {
     switch (tool.type) {
       case "select":
         return "select"
+      case "info":
+        return "info"
       case "node":
         return `add node: ${en.menuItems[tool.command]}`
       case "element": {
@@ -167,8 +169,25 @@ export const en: Texts = {
         return `${count(status.count, "object", "objects")} deleted`
       case "moved":
         return `${count(status.count, "node", "nodes")} moved`
+      case "calculated":
+        return "calculation complete"
+      case "calculated-earlier-model":
+        return "calculated, but model has changed"
+      case "calculation-failed":
+        return "calculation failed"
+      case "calculation-cancelled":
+        return "calculation cancelled"
+      case "nothing-found":
+        return "Info: nothing found"
+      case "several-found":
+        return "Info: more than one object found"
+      case "written":
+        return "write OK"
     }
   },
+  calculating: "calculating...",
+  cancelCalculation: "Cancel calculation",
+  eigenmode: (index, frequency) => `Eigenmode ${index}, f = ${frequency}`,
   ok: "OK",
   cancel: "Cancel",
   untitled: "untitled",
@@ -201,6 +220,7 @@ export const en: Texts = {
     snapGrid: "Snap grid",
     checkRadius: "Check radius",
     baseSize: "Base size",
+    automaticScales: "automatic result scales",
     displacementScale: "displacement scale",
     momentScale: "moment scale",
     normalForceScale: "normal force scale",
@@ -241,6 +261,34 @@ export const en: Texts = {
       }[type]
       return `Fields you change apply to all ${objects}, the others stay as they are. ${onlyFirst} only to ${first}.`
     },
+  },
+  info: {
+    title: (type, name) => `${OBJECTS[type][0]} ${name}`,
+    noResults: "no results available",
+    sections: {
+      displacements: "Displacements",
+      supportReactions: "Support Reactions",
+      moments: "Moments",
+      shearForces: "Shear Forces",
+      normalForces: "Normal Forces",
+    },
+    names: { maxDeflection: "max. displace", minDeflection: "min. displace" },
+    at: "at",
+  },
+  output: {
+    title: "JSBeam Results",
+    supportReactions: "Support Reactions",
+    node: "Node",
+    nodalDisplacements: "Nodal Displacements",
+    stressResultants: "Stress Resultants",
+    beam: "EB-beam",
+    truss: "Truss",
+  },
+  calculationFailed: {
+    title: "Calculation Error",
+    description: "The model cannot be calculated:",
+    unknown:
+      "The calculation has stopped unexpectedly. The model may be too large.",
   },
   discard: {
     title: "Discard unsaved changes?",

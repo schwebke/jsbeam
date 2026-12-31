@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { cn } from "@/lib/utils"
 
 type FormField = Field<PropertyId | SettingId>
 type Entry = string | boolean | undefined
@@ -34,12 +35,15 @@ export function FormDialog({
   title,
   description,
   fields,
+  adjustEntries,
   onSubmit,
   onCancel,
 }: {
   title: string
   description?: string
   fields: readonly FormField[]
+  /** Lets an entry have an effect on other fields. */
+  adjustEntries?: (entries: Entries, changedId: string) => Entries
   onSubmit: (changes: Changes) => void
   onCancel: () => void
 }) {
@@ -60,7 +64,10 @@ export function FormDialog({
   const fieldProps = (field: FormField) => ({
     entry: entries[field.id],
     onChange: (entry: string | boolean) =>
-      setEntries((previous) => ({ ...previous, [field.id]: entry })),
+      setEntries((previous) => {
+        const next = { ...previous, [field.id]: entry }
+        return adjustEntries ? adjustEntries(next, field.id) : next
+      }),
   })
   const switches = fields.filter((field) => field.type === "switch")
   const inputs = fields.filter((field) => field.type !== "switch")
@@ -81,7 +88,13 @@ export function FormDialog({
             )}
           </DialogHeader>
           {switches.length > 0 && (
-            <div className="grid grid-flow-col grid-rows-3 gap-3">
+            <div
+              className={cn(
+                "grid gap-3",
+                // Two columns for the hinges, one for each end
+                switches.length >= 3 && "grid-flow-col grid-rows-3"
+              )}
+            >
               {switches.map((field) => (
                 <SwitchField
                   key={field.id}

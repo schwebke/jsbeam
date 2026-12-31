@@ -1,3 +1,4 @@
+import type { Results } from "../core/analysis.ts"
 import type { Message } from "../core/messages.ts"
 import type { Constraints, Element, Model } from "../core/model.ts"
 import type { RubberBand } from "../drawing/draw-scene.ts"
@@ -15,6 +16,18 @@ import {
   type Viewport,
   type WorldPoint,
 } from "../drawing/viewport.ts"
+import {
+  automaticScales,
+  type ResultKind,
+  type ResultScales,
+} from "../drawing/results.ts"
+import {
+  changeEigenmode,
+  resultsOf,
+  type Calculated,
+  type Calculation,
+  type Outcome,
+} from "./calculation.ts"
 import type { Command } from "./commands.ts"
 import {
   addElement,
@@ -58,6 +71,7 @@ type PointTool = "pan" | "zoom-window" | "select-window" | "move"
 /** What a click in the drawing does. `from` is the first of two points. */
 export type Tool =
   | { readonly type: "select" }
+  | { readonly type: "info" }
   | { readonly type: PointTool; readonly from: WorldPoint | null }
   | { readonly type: "node"; readonly command: NodeCommand }
   | {
@@ -86,6 +100,14 @@ export type Status =
   | { readonly code: "deleted"; readonly count: number }
   /** `count` is the number of nodes. */
   | { readonly code: "moved"; readonly count: number }
+  | { readonly code: "calculated" }
+  /** The results belong to an earlier model, undo brings them up. */
+  | { readonly code: "calculated-earlier-model" }
+  | { readonly code: "calculation-failed" }
+  | { readonly code: "calculation-cancelled" }
+  | { readonly code: "nothing-found" }
+  | { readonly code: "several-found" }
+  | { readonly code: "written" }
 
 /** Tells the user about a problem in a dialog. */
 export type Notice =
@@ -97,6 +119,8 @@ export type Notice =
     }
   | { readonly type: "storage-full" }
   | { readonly type: "work-damaged" }
+  /** `detail` is null if the reason is unknown. */
+  | { readonly type: "calculation-failed"; readonly detail: Message | null }
 
 /** Replaces the Current Work. */
 export interface NewWork {
@@ -114,6 +138,8 @@ export type Dialog =
   | { readonly type: SettingsDialog }
   /** Edits the first group, then the others. There is at least one. */
   | { readonly type: "properties"; readonly groups: readonly ObjectGroup[] }
+  /** The group has a single object. */
+  | { readonly type: "info"; readonly group: ObjectGroup }
   | { readonly type: "confirm-discard"; readonly next: NewWork }
   | { readonly type: "confirm-replace"; readonly name: string }
 
@@ -130,6 +156,15 @@ export interface AppState {
   readonly isStored: boolean
   /** True if another tab has changed the Current Work. */
   readonly isOutdated: boolean
+  /** The one being done, if there is one. */
+  readonly calculation: Calculation | null
+  /**
+   * The results of the current model and of those that undo and redo return to.
+   */
+  readonly calculated: ReadonlyMap<Model, Calculated>
+  /** Which results are drawn, if there are any. */
+  readonly shownResults: ReadonlySet<ResultKind>
+  readonly isAnimated: boolean
   readonly selection: Selection
   readonly viewport: Viewport
   readonly viewSettings: ViewSettings
@@ -161,8 +196,15 @@ export type AppAction =
       readonly steps: number
     }
   | { readonly type: "cancel-tool" }
-  /** Cancels the active tool, or else clears the selection. */
+  /** Cancels the calculation, or else the tool, or else clears the selection. */
   | { readonly type: "escape" }
+  | {
+      readonly type: "calculation-finished"
+      readonly calculation: Calculation
+      readonly outcome: Outcome
+    }
+  | { readonly type: "cancel-calculation" }
+  | { readonly type: "results-written" }
   | { readonly type: "file-reading" }
   | { readonly type: "file-read"; readonly file: ModelFile }
   | {
@@ -225,6 +267,10 @@ export const INITIAL_STATE: AppState = {
   modelName: null,
   isStored: false,
   isOutdated: false,
+  calculation: null,
+  calculated: new Map(),
+  shownResults: new Set(),
+  isAnimated: false,
   selection: NO_SELECTION,
   viewport: DEFAULT_VIEWPORT,
   viewSettings: DEFAULT_VIEW_SETTINGS,
@@ -251,6 +297,24 @@ export function hasUnsavedChanges({
   savedModel,
 }: Pick<AppState, "model" | "savedModel">): boolean {
   return model !== savedModel
+}
+
+type StateWithResults = Pick<AppState, "model" | "calculated">
+
+/** The results shown for the current model, null if it has not been calculated. */
+export function currentResults(state: StateWithResults): Results | null {
+  const calculated = state.calculated.get(state.model)
+  return calculated ? resultsOf(calculated) : null
+}
+
+/** The scales results are drawn with, set automatically or by the user. */
+export function resultScales(
+  state: StateWithResults & Pick<AppState, "viewSettings">
+): ResultScales {
+  const results = currentResults(state)
+  return state.viewSettings.automaticScales && results
+    ? automaticScales(state.model, results)
+    : state.viewSettings
 }
 
 /** The command that chooses the tool. */
@@ -300,9 +364,18 @@ export function reduce(state: AppState, action: AppAction): AppState {
     case "cancel-tool":
       return { ...state, tool: SELECT }
     case "escape":
+      if (state.calculation !== null) {
+        return cancelCalculation(state)
+      }
       return state.tool.type === "select"
         ? { ...state, selection: NO_SELECTION, status: READY }
         : { ...state, tool: SELECT, status: READY }
+    case "calculation-finished":
+      return finishCalculation(state, action.calculation, action.outcome)
+    case "cancel-calculation":
+      return cancelCalculation(state)
+    case "results-written":
+      return { ...state, status: { code: "written" } }
     case "file-reading":
       return { ...state, status: { code: "reading" } }
     case "file-read":
@@ -340,7 +413,11 @@ export function reduce(state: AppState, action: AppAction): AppState {
     case "settings-entered":
       return {
         ...state,
-        viewSettings: changeSettings(state.viewSettings, action.changes),
+        // Switching the automatic scales off keeps what they have been
+        viewSettings: changeSettings(
+          { ...state.viewSettings, ...resultScales(state) },
+          action.changes
+        ),
         dialog: null,
       }
     case "saved":
@@ -392,6 +469,7 @@ export function toolRubberBand(
 ): RubberBand | null {
   if (
     tool.type === "select" ||
+    tool.type === "info" ||
     tool.type === "node" ||
     tool.from === null ||
     pointer === null
@@ -463,6 +541,7 @@ function edit(state: AppState, model: Model): AppState {
         model,
         undoModels: [...state.undoModels, state.model],
         redoModels: [],
+        isAnimated: false,
       }
 }
 
@@ -478,6 +557,7 @@ function returnTo(
     model,
     undoModels,
     redoModels,
+    isAnimated: false,
     selection: keepExisting(state.selection, model),
     tool: withoutFirstPoint(state.tool),
   }
@@ -505,8 +585,9 @@ function runCommand(state: AppState, command: Command): AppState {
     case "about":
     case "sectional-values":
     case "snap-and-grid":
-    case "view":
       return { ...state, dialog: { type: command } }
+    case "view":
+      return { ...state, isAnimated: false, dialog: { type: command } }
     case "undo":
       return undoModels.length === 0
         ? state
@@ -524,7 +605,8 @@ function runCommand(state: AppState, command: Command): AppState {
             redoModels.slice(0, -1)
           )
     case "select":
-      return { ...state, tool: SELECT }
+    case "info":
+      return { ...state, tool: { type: command } }
     case "pan":
     case "zoom-window":
     case "select-window":
@@ -574,8 +656,104 @@ function runCommand(state: AppState, command: Command): AppState {
         ...state,
         viewport: showAll(viewport, size, model, state.viewSettings.baseSize),
       }
+    case "calculate-static":
+      return { ...state, calculation: { analysis: "static", model } }
+    case "calculate-modal":
+      return { ...state, calculation: { analysis: "modal", model } }
+    case "show-displacement":
+      return toggleResult(state, "displacement")
+    case "show-moment":
+      return toggleResult(state, "moment")
+    case "show-normal-force":
+      return toggleResult(state, "normal-force")
+    case "show-shear-force":
+      return toggleResult(state, "shear-force")
+    case "next-mode":
+      return showOtherEigenmode(state, 1)
+    case "previous-mode":
+      return showOtherEigenmode(state, -1)
+    case "animate-mode":
+      if (state.isAnimated || currentResults(state) === null) {
+        return { ...state, isAnimated: false }
+      }
+      return {
+        ...state,
+        isAnimated: true,
+        // Nothing else moves
+        shownResults: new Set([...state.shownResults, "displacement"]),
+      }
     default:
       return state
+  }
+}
+
+function toggleResult(state: AppState, kind: ResultKind): AppState {
+  const shownResults = new Set(state.shownResults)
+  if (!shownResults.delete(kind)) {
+    shownResults.add(kind)
+  }
+  return { ...state, shownResults }
+}
+
+function showOtherEigenmode(state: AppState, step: 1 | -1): AppState {
+  const calculated = state.calculated.get(state.model)
+  return calculated
+    ? withCalculated(state, state.model, changeEigenmode(calculated, step))
+    : state
+}
+
+function cancelCalculation(state: AppState): AppState {
+  return state.calculation === null
+    ? state
+    : {
+        ...state,
+        calculation: null,
+        status: { code: "calculation-cancelled" },
+      }
+}
+
+function finishCalculation(
+  state: AppState,
+  calculation: Calculation,
+  outcome: Outcome
+): AppState {
+  if (calculation !== state.calculation) {
+    // It has been cancelled or replaced in the meantime
+    return state
+  }
+  const done = { ...state, calculation: null }
+  if (outcome.type === "failed") {
+    return {
+      ...done,
+      status: { code: "calculation-failed" },
+      notice: { type: "calculation-failed", detail: outcome.detail },
+    }
+  }
+  const { model } = calculation
+  return {
+    ...withCalculated(done, model, outcome.calculated),
+    shownResults:
+      state.shownResults.size === 0
+        ? new Set(["displacement"])
+        : state.shownResults,
+    status: {
+      code: model === state.model ? "calculated" : "calculated-earlier-model",
+    },
+  }
+}
+
+/** Forgets the results of models that cannot come back. */
+function withCalculated(
+  state: AppState,
+  model: Model,
+  calculated: Calculated
+): AppState {
+  const { undoModels, redoModels } = state
+  const models = new Set([state.model, ...undoModels, ...redoModels])
+  const all = new Map(state.calculated).set(model, calculated)
+  return {
+    ...state,
+    calculated: new Map([...all].filter(([key]) => models.has(key))),
   }
 }
 
@@ -610,6 +788,8 @@ function click(state: AppState, point: ScreenPoint): AppState {
       const objects = objectsAt(model, world, hitSizes(state))
       return select(state, toggle(selection, objects))
     }
+    case "info":
+      return clickInfo(state, objectsAt(model, world, hitSizes(state)))
     case "node":
       return clickNode(state, tool.command, snapPoint(world, viewSettings))
     case "element":
@@ -640,6 +820,21 @@ function click(state: AppState, point: ScreenPoint): AppState {
         done,
         toggle(selection, objectsInWindow(model, tool.from, world))
       )
+  }
+}
+
+/** The tool stays active, to look at other objects. */
+function clickInfo(state: AppState, objects: Selection): AppState {
+  const next = { ...state, selection: NO_SELECTION }
+  switch (selectionSize(objects)) {
+    case 0:
+      return { ...next, status: { code: "nothing-found" } }
+    case 1: {
+      const [group] = groupByType(state.model, objects)
+      return { ...next, status: READY, dialog: { type: "info", group } }
+    }
+    default:
+      return { ...next, status: { code: "several-found" } }
   }
 }
 
@@ -725,6 +920,7 @@ function editClick(state: AppState, point: ScreenPoint): AppState {
 function startToolDrag(state: AppState, point: ScreenPoint): AppState {
   const { tool } = state
   switch (tool.type) {
+    case "info":
     case "node":
       return state
     case "select":

@@ -12,7 +12,7 @@ import {
 import type { Message } from "@/core/messages"
 import type { Texts } from "@/i18n/texts"
 
-/** Tells the user about problems with files and the browser's storage. */
+/** Tells the user about problems with files, storage and calculations. */
 export function NoticeDialog({
   notice,
   onClose,
@@ -61,6 +61,12 @@ function describe(
     }
     case "storage-full":
       return { ...texts.storageFull, details: [] }
+    case "calculation-failed": {
+      const { title, description, unknown } = texts.calculationFailed
+      return notice.detail === null
+        ? { title, description: unknown, details: [] }
+        : { title, description, details: [notice.detail] }
+    }
     case "work-damaged":
       return { ...texts.workDamaged, details: [] }
   }

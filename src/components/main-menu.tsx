@@ -80,10 +80,13 @@ const SWITCHES: ReadonlySet<Command> = new Set<Command>([
 ])
 
 export const MainMenu = React.memo(function MainMenu({
-  canUndo,
-  canRedo,
+  availability,
+  switchedOn,
   onCommand,
-}: Availability & {
+}: {
+  availability: Availability
+  /** The switches that are on. */
+  switchedOn: ReadonlySet<Command>
   onCommand: (command: Command) => void
 }) {
   const { texts } = useLanguage()
@@ -101,7 +104,8 @@ export const MainMenu = React.memo(function MainMenu({
                     <CommandItem
                       key={command}
                       command={command}
-                      disabled={!isEnabled(command, { canUndo, canRedo })}
+                      disabled={!isEnabled(command, availability)}
+                      checked={switchedOn.has(command)}
                       onCommand={onCommand}
                     />
                   ))}
@@ -127,10 +131,13 @@ export const MainMenu = React.memo(function MainMenu({
 function CommandItem({
   command,
   disabled,
+  checked,
   onCommand,
 }: {
   command: Command
   disabled: boolean
+  /** For switches. */
+  checked: boolean
   onCommand: (command: Command) => void
 }) {
   const { texts } = useLanguage()
@@ -138,7 +145,12 @@ function CommandItem({
   const shortcuts: Partial<Record<Command, string>> = texts.shortcuts
   const shortcut = shortcuts[command]
   return SWITCHES.has(command) ? (
-    <MenubarCheckboxItem checked={false} disabled={disabled}>
+    <MenubarCheckboxItem
+      checked={checked}
+      disabled={disabled}
+      closeOnClick
+      onCheckedChange={() => onCommand(command)}
+    >
       {label}
     </MenubarCheckboxItem>
   ) : (

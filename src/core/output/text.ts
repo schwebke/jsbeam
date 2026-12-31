@@ -3,25 +3,28 @@ import type { Model } from "../model.ts"
 import {
   collectContent,
   endValues,
-  TEXTS,
+  textsAndFormat,
   type OutputOptions,
 } from "./content.ts"
-import { formatNumber } from "./format-number.ts"
 
-/** Results as plain text, the same as JBeam's in English. */
+/** Results as plain text, by default the same as JBeam's in English. */
 export function formatText(
   model: Model,
   results: Results,
   options: OutputOptions
 ): string {
   const content = collectContent(model, results, options)
-  const lines = [TEXTS.title, "", ""]
+  const { texts, formatNumber } = textsAndFormat(options)
+  const lines = [texts.title, "", ""]
+  if (options.subtitle !== undefined) {
+    lines.push(`   ${options.subtitle}`, "")
+  }
   const value = (name: string, number: number) =>
     lines.push(`         ${name.padEnd(2)} = ${formatNumber(number)}`)
 
-  lines.push(`   ${TEXTS.supportReactions}`)
+  lines.push(`   ${texts.supportReactions}`)
   for (const { name, result } of content.supports) {
-    lines.push(`      ${TEXTS.node} ${name}`)
+    lines.push(`      ${texts.node} ${name}`)
     if (result.rfx !== null) {
       value("Fx", result.rfx)
     }
@@ -33,17 +36,17 @@ export function formatText(
     }
   }
 
-  lines.push("", `   ${TEXTS.nodalDisplacements}`)
+  lines.push("", `   ${texts.nodalDisplacements}`)
   for (const { name, result } of content.nodes) {
-    lines.push(`      ${TEXTS.node} ${name}`)
+    lines.push(`      ${texts.node} ${name}`)
     value("dx", result.dx)
     value("dz", result.dz)
     value("dr", result.dr)
   }
 
-  lines.push("", `   ${TEXTS.stressResultants}`)
+  lines.push("", `   ${texts.stressResultants}`)
   for (const { name, isTruss, result } of content.elements) {
-    lines.push(`      ${isTruss ? "Truss" : "EB-beam"} ${name}`)
+    lines.push(`      ${isTruss ? texts.truss : texts.beam} ${name}`)
     if (isTruss) {
       value("N", endValues(result).Ni)
     } else {

@@ -106,6 +106,8 @@ export const de: Texts = {
     switch (tool.type) {
       case "select":
         return "Selektieren"
+      case "info":
+        return "Informationen"
       case "node":
         return `Neuer Knoten: ${de.menuItems[tool.command]}`
       case "element": {
@@ -169,8 +171,25 @@ export const de: Texts = {
         return `${count(status.count, "Objekt", "Objekte")} gelöscht`
       case "moved":
         return `${count(status.count, "Knoten", "Knoten")} verschoben`
+      case "calculated":
+        return "Berechnung fertig"
+      case "calculated-earlier-model":
+        return "Berechnet, aber Modell geändert"
+      case "calculation-failed":
+        return "Berechnung fehlgeschlagen"
+      case "calculation-cancelled":
+        return "Berechnung abgebrochen"
+      case "nothing-found":
+        return "Info: nichts gefunden"
+      case "several-found":
+        return "Info: mehr als ein Objekt gefunden"
+      case "written":
+        return "Schreiben OK"
     }
   },
+  calculating: "berechne...",
+  cancelCalculation: "Berechnung abbrechen",
+  eigenmode: (index, frequency) => `Eigenform ${index}, f = ${frequency}`,
   ok: "OK",
   cancel: "Abbrechen",
   untitled: "unbenannt",
@@ -203,6 +222,7 @@ export const de: Texts = {
     snapGrid: "Fangraster",
     checkRadius: "Selektionsradius",
     baseSize: "Basisgröße",
+    automaticScales: "Ergebnisse automatisch skalieren",
     displacementScale: "Skalierung Verschiebungsfigur",
     momentScale: "Skalierung Momentenverlauf",
     normalForceScale: "Skalierung Normalkraftverlauf",
@@ -243,6 +263,34 @@ export const de: Texts = {
       }[type]
       return `Geänderte Felder gelten für alle ${objects}, die übrigen bleiben, wie sie sind. ${onlyFirst} nur für ${first}.`
     },
+  },
+  info: {
+    title: (type, name) => `${OBJECTS[type][0]} ${name}`,
+    noResults: "Keine Ergebnisse verfügbar",
+    sections: {
+      displacements: "Verschiebungen",
+      supportReactions: "Auflagerkräfte",
+      moments: "Momente",
+      shearForces: "Querkräfte",
+      normalForces: "Normalkräfte",
+    },
+    names: { maxDeflection: "max. Versch.", minDeflection: "min. Versch." },
+    at: "bei",
+  },
+  output: {
+    title: "JSBeam Ergebnisse",
+    supportReactions: "Auflagerkräfte",
+    node: "Knoten",
+    nodalDisplacements: "Knotenverschiebungen",
+    stressResultants: "Schnittgrößen",
+    beam: "EB Balken",
+    truss: "Stab",
+  },
+  calculationFailed: {
+    title: "Berechnungsfehler",
+    description: "Das Modell kann nicht berechnet werden:",
+    unknown:
+      "Die Berechnung wurde unerwartet beendet. Vielleicht ist das Modell zu groß.",
   },
   discard: {
     title: "Nicht gespeicherte Änderungen verwerfen?",

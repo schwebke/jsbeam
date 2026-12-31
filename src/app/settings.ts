@@ -1,10 +1,11 @@
 // The dialogs for view settings and the values of new elements, ported from
 // JBeam's DlgSectionalVals, DlgGrid and DlgView.
+import { DEFAULT_RESULT_SCALES, type ResultScales } from "../drawing/results.ts"
 import type { ElementDefaults } from "./edit.ts"
-import type { Changes, Field, NumberRule } from "./form.ts"
+import type { Changes, Entries, Field, NumberRule } from "./form.ts"
 
 /** Belong to the Current Work, but are not written to files. */
-export interface ViewSettings {
+export interface ViewSettings extends ResultScales {
   /** Spacing of the visible grid. */
   readonly grid: number
   /** Spacing of the points a position is snapped to. */
@@ -13,10 +14,8 @@ export interface ViewSettings {
   readonly checkRadius: number
   /** Size of symbols in pixels per base unit. */
   readonly baseSize: number
-  readonly displacementScale: number
-  readonly momentScale: number
-  readonly normalForceScale: number
-  readonly shearForceScale: number
+  /** The scales of results follow the results, see `automaticScales`. */
+  readonly automaticScales: boolean
   readonly defaultEA: ElementDefaults["EA"]
   readonly defaultEI: ElementDefaults["EI"]
   readonly defaultGAs: ElementDefaults["GAs"]
@@ -31,17 +30,17 @@ export const DEFAULT_VIEW_SETTINGS: ViewSettings = {
   checkRadius: 5,
   // JBeam's 4, enlarged by 20 % like the user interface
   baseSize: 4.8,
-  displacementScale: 100,
-  momentScale: 1,
-  normalForceScale: 1,
-  shearForceScale: 1,
+  automaticScales: true,
+  ...DEFAULT_RESULT_SCALES,
   defaultEA: 1e5,
   defaultEI: 1e4,
   defaultGAs: 1e15,
   defaultMass: 1,
 }
 
-const RULES: Readonly<Record<SettingId, NumberRule>> = {
+type NumberSettingId = Exclude<SettingId, "automaticScales">
+
+const RULES: Readonly<Record<NumberSettingId, NumberRule>> = {
   grid: "non-negative",
   snapGrid: "non-negative",
   checkRadius: "non-negative",
@@ -62,6 +61,7 @@ const DIALOGS: Readonly<Record<SettingsDialog, readonly SettingId[]>> = {
   "sectional-values": ["defaultEA", "defaultEI", "defaultGAs", "defaultMass"],
   "snap-and-grid": ["grid", "snapGrid", "checkRadius"],
   view: [
+    "automaticScales",
     "baseSize",
     "displacementScale",
     "momentScale",
@@ -70,16 +70,32 @@ const DIALOGS: Readonly<Record<SettingsDialog, readonly SettingId[]>> = {
   ],
 }
 
+const SCALES = Object.keys(DEFAULT_RESULT_SCALES)
+
 export function settingFields(
   dialog: SettingsDialog,
   settings: ViewSettings
 ): readonly Field<SettingId>[] {
-  return DIALOGS[dialog].map((id) => ({
-    id,
-    type: "number",
-    rule: RULES[id],
-    value: settings[id],
-  }))
+  return DIALOGS[dialog].map((id) =>
+    id === "automaticScales"
+      ? { id, type: "switch", value: settings[id] }
+      : { id, type: "number", rule: RULES[id], value: settings[id] }
+  )
+}
+
+/**
+ * Entering a scale switches the automatic scales off. Switching them on again
+ * drops the scales that have been entered.
+ */
+export function adjustEntries(entries: Entries, changedId: string): Entries {
+  if (SCALES.includes(changedId)) {
+    return { ...entries, automaticScales: false }
+  }
+  return changedId === "automaticScales" && entries.automaticScales === true
+    ? Object.fromEntries(
+        Object.entries(entries).filter(([id]) => !SCALES.includes(id))
+      )
+    : entries
 }
 
 export function changeSettings(
