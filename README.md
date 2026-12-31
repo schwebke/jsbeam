@@ -8,8 +8,14 @@ JSBeam is the web port of [JBeam](https://github.com/schwebke/jbeam), a Java
 desktop application. It aims to behave like the original first and to improve on
 it afterwards.
 
-**Status:** early development. The calculation works and can be used on the
-[command line](docs/cli.md). The web application does not exist yet.
+**Status:** early development. The web application shows model files, but cannot
+edit or calculate them yet. The calculation works on the
+[command line](docs/cli.md).
+
+To try the web application, start it as described [below](#development) and upload
+one of the [test models](tests/reference/models) with "File - upload". It reads
+JBeam's JSON files, also compressed as `.json.gz`. It is made for desktop browsers
+and a mouse.
 
 ## Documentation
 
@@ -17,6 +23,7 @@ it afterwards.
 - [Parity with JBeam](docs/adr/0001-parity-with-jbeam-except-known-defects.md):
   what stays the same, and where JSBeam differs on purpose
 - [Command line interface](docs/cli.md): usage and output formats
+- [Web application](docs/app.md): code structure, drawing, mouse and languages
 - [Calculation core](docs/core.md): code structure, file format and tests
 - [Reference results](tests/reference/README.md): test models with JBeam's
   results, which the calculation is checked against

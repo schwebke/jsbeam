@@ -1,0 +1,188 @@
+import * as React from "react"
+
+import { isEnabled, type Command } from "@/app/commands"
+import { useLanguage } from "@/components/language-provider"
+import { useTheme } from "@/components/theme-provider"
+import {
+  Menubar,
+  MenubarCheckboxItem,
+  MenubarContent,
+  MenubarGroup,
+  MenubarItem,
+  MenubarMenu,
+  MenubarRadioGroup,
+  MenubarRadioItem,
+  MenubarSeparator,
+  MenubarSub,
+  MenubarSubContent,
+  MenubarSubTrigger,
+  MenubarTrigger,
+} from "@/components/ui/menubar"
+import { isLanguage, LANGUAGE_NAMES } from "@/i18n/language"
+import type { Menu } from "@/i18n/texts"
+
+/** The commands of each menu, in groups divided by separators. */
+const MENUS: readonly (readonly [Menu, readonly (readonly Command[])[]])[] = [
+  [
+    "file",
+    [
+      ["new", "open", "save", "save-as"],
+      ["upload", "download-json", "download-json-gz"],
+    ],
+  ],
+  [
+    "edit",
+    [
+      ["undo", "redo"],
+      ["select", "info", "select-window", "properties", "move", "delete"],
+    ],
+  ],
+  [
+    "preferences",
+    [
+      ["sectional-values", "snap-and-grid", "view"],
+      ["zoom-in", "zoom-out", "pan", "zoom-window", "show-all"],
+    ],
+  ],
+  [
+    "node",
+    [
+      ["node-free", "node-x", "node-z", "node-xz"],
+      ["node-r", "node-rx", "node-rz", "node-rxz"],
+    ],
+  ],
+  ["element", [["truss", "ebbeam", "ebsbeam"]]],
+  [
+    "results",
+    [
+      ["calculate-static", "calculate-modal"],
+      [
+        "show-displacement",
+        "show-moment",
+        "show-normal-force",
+        "show-shear-force",
+      ],
+      ["next-mode", "previous-mode", "animate-mode"],
+      ["write-text", "write-html"],
+    ],
+  ],
+  ["help", [["manual", "about"]]],
+]
+
+/** Commands that are switched on and off. */
+const SWITCHES: ReadonlySet<Command> = new Set<Command>([
+  "show-displacement",
+  "show-moment",
+  "show-normal-force",
+  "show-shear-force",
+  "animate-mode",
+])
+
+export const MainMenu = React.memo(function MainMenu({
+  onCommand,
+}: {
+  onCommand: (command: Command) => void
+}) {
+  const { texts } = useLanguage()
+  return (
+    <Menubar className="border-none">
+      {MENUS.map(([menu, groups]) => (
+        <MenubarMenu key={menu}>
+          <MenubarTrigger>{texts.menus[menu]}</MenubarTrigger>
+          <MenubarContent className="w-auto">
+            {groups.map((commands, i) => (
+              <React.Fragment key={commands[0]}>
+                {i > 0 && <MenubarSeparator />}
+                <MenubarGroup>
+                  {commands.map((command) => (
+                    <CommandItem
+                      key={command}
+                      command={command}
+                      onCommand={onCommand}
+                    />
+                  ))}
+                </MenubarGroup>
+              </React.Fragment>
+            ))}
+            {menu === "preferences" && (
+              <>
+                <MenubarSeparator />
+                <MenubarGroup>
+                  <LanguageMenu />
+                  <ThemeMenu />
+                </MenubarGroup>
+              </>
+            )}
+          </MenubarContent>
+        </MenubarMenu>
+      ))}
+    </Menubar>
+  )
+})
+
+function CommandItem({
+  command,
+  onCommand,
+}: {
+  command: Command
+  onCommand: (command: Command) => void
+}) {
+  const { texts } = useLanguage()
+  const label = texts.menuItems[command]
+  const disabled = !isEnabled(command)
+  return SWITCHES.has(command) ? (
+    <MenubarCheckboxItem checked={false} disabled={disabled}>
+      {label}
+    </MenubarCheckboxItem>
+  ) : (
+    <MenubarItem disabled={disabled} onClick={() => onCommand(command)}>
+      {label}
+    </MenubarItem>
+  )
+}
+
+function LanguageMenu() {
+  const { language, setLanguage, texts } = useLanguage()
+  return (
+    <MenubarSub>
+      <MenubarSubTrigger>{texts.language}</MenubarSubTrigger>
+      <MenubarSubContent>
+        <MenubarRadioGroup
+          value={language}
+          onValueChange={(value: unknown) => {
+            if (isLanguage(value)) {
+              setLanguage(value)
+            }
+          }}
+        >
+          {Object.entries(LANGUAGE_NAMES).map(([value, name]) => (
+            <MenubarRadioItem key={value} value={value} lang={value}>
+              {name}
+            </MenubarRadioItem>
+          ))}
+        </MenubarRadioGroup>
+      </MenubarSubContent>
+    </MenubarSub>
+  )
+}
+
+const THEMES = ["light", "dark", "system"] as const
+
+function ThemeMenu() {
+  const { texts } = useLanguage()
+  const { theme, setTheme } = useTheme()
+  return (
+    <MenubarSub>
+      <MenubarSubTrigger>{texts.theme}</MenubarSubTrigger>
+      <MenubarSubContent>
+        <MenubarRadioGroup value={theme} onValueChange={setTheme}>
+          {THEMES.map((value) => (
+            <MenubarRadioItem key={value} value={value}>
+              {texts.themes[value]}
+            </MenubarRadioItem>
+          ))}
+        </MenubarRadioGroup>
+      </MenubarSubContent>
+    </MenubarSub>
+  )
+}

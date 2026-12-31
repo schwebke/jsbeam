@@ -29,7 +29,8 @@ const { eigenmodes } = calculateModal(model)
   both can be compared side by side. Change them only for a reason that belongs in
   [ADR 0001](adr/0001-parity-with-jbeam-except-known-defects.md).
 - **Errors and warnings are data**, a `code` with its details, so that they can be
-  shown in different languages. `formatMessage` returns the English text.
+  shown in different languages. `formatMessage` returns the English text, the web
+  application has the [German ones](app.md#languages).
   `calculateStatic` and `calculateModal` throw an `AnalysisError`, `readModel` a
   `FileFormatError`.
 
@@ -67,4 +68,5 @@ Files can use any IDs. When writing, nodes and elements are numbered by position
   relative 1e-9.
 - `core/analysis.test.ts` covers the cases where JSBeam differs from JBeam on
   purpose.
-- The others cover the file format, the output and the CLI.
+- The others cover the file format, the output, the CLI and the
+  [web application](app.md#tests).

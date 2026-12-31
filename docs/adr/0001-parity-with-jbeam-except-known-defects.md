@@ -22,6 +22,7 @@ We also deviate where a browser or today's habits call for it:
 - Opening a model shows all of it. JBeam returns to a default zoom and position, where the model can be out of sight.
 - "Show all" leaves equal margins with room for the support symbols, and keeps the zoom if the model has no size, as with a single node. JBeam's margins are uneven, symbols at the edge can be cut off, and a single node leads to an infinite zoom.
 - Numbers in the drawing and the status line follow the language chosen in the application. JBeam follows the system language.
+- Tools that take two points also accept a drag from the first to the second, in addition to two clicks. When panning this way, the drawing follows the pointer.
 - Escape cancels the active tool, in addition to right-click.
 - Unsaved changes are not discarded without asking.
 - When several objects are edited at once, the dialog says how many change and which fields apply only to the first.

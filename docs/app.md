@@ -1,0 +1,66 @@
+# Web application
+
+The application uses the [calculation core](core.md) for models and files. So far it
+shows models: upload, drawing, zoom and pan. Menu items and buttons that do not
+work yet are disabled.
+
+| Folder | Content |
+| --- | --- |
+| `src/app/` | The application's state, its commands and reading uploaded files |
+| `src/drawing/` | Draws a model on a canvas |
+| `src/i18n/` | Texts in English and German |
+| `src/components/` | React components, those from shadcn/ui in `ui/` |
+
+## State
+
+`app/state.ts` holds the state, apart from the pointer's position, and changes it
+only in `reduce`. It does not know React or the browser, so tests can run through
+clicks and commands. Model, view, active tool and messages are separate parts of
+the state.
+
+`app/commands.ts` lists what menu and toolbar offer. To make a command available,
+implement it and add it to `IMPLEMENTED`.
+
+Statuses, errors and warnings are data. They are put into words when they are
+shown, so they follow the chosen language.
+
+## Drawing
+
+- **Drawing routines follow JBeam's Java code**, with the same numbers, so that
+  both can be compared side by side. `Pen` has the drawing functions of JBeam's
+  `View`.
+- There are two units: coordinates of the model, and **base units** for symbols such
+  as supports and arrows. A base unit is 4 pixels, whatever the zoom.
+- The z axis points down, as on the screen.
+- `Pen` aligns lines to whole pixels of the screen, which keeps them sharp.
+- `palette.ts` has the colours: JBeam's in light mode, adjusted ones in dark mode.
+
+There is no automated comparison of images. After changing the drawing, look at
+the [test models](../tests/reference/models), which contain every support, load and
+hinge, in light and dark mode.
+
+## Mouse
+
+| Action | Effect |
+| --- | --- |
+| Wheel | Zoom around the pointer, up zooms in |
+| Drag with the middle or right button | Pan |
+| Click with the middle or right button, Escape | Cancel the active tool |
+
+"Pan" and "zoom window" take two clicks, as in JBeam, or a drag with the left
+button.
+
+## Languages
+
+`i18n/texts.ts` defines all texts, `en.ts` and `de.ts` provide them. A missing text is
+a type error. Labels come from JBeam's language files. The core's messages are
+in `core/messages.ts` in English and in `i18n/messages-de.ts` in German.
+
+At the first visit, the browser's language is used, or English if it is neither
+English nor German. Language and theme are chosen in the "Preferences" menu and
+kept in local storage. Numbers follow the language, with three decimals.
+
+## Tests
+
+`tests/web` covers state, view calculations, files and languages. It has its own
+`tsconfig.web-tests.json`, as it needs the types of the browser.

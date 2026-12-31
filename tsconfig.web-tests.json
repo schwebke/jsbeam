@@ -1,0 +1,9 @@
+{
+  // Tests of the web application, which need the DOM's types.
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.web-tests.tsbuildinfo",
+    "types": ["vite/client", "node"]
+  },
+  "include": ["tests/web"]
+}
