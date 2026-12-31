@@ -21,6 +21,7 @@ We also deviate where a browser or today's habits call for it:
 - Turning the mouse wheel up zooms in, around the pointer. JBeam zooms in on turning it down, around the centre of the view.
 - Opening a model shows all of it. JBeam returns to a default zoom and position, where the model can be out of sight.
 - "Show all" leaves equal margins with room for the support symbols, and keeps the zoom if the model has no size, as with a single node. JBeam's margins are uneven, symbols at the edge can be cut off, and a single node leads to an infinite zoom.
+- Symbols and text in the drawing are 20 % larger than JBeam's, like the user interface around it. The base size is 4.8 pixels instead of 4.
 - Numbers in the drawing and the status line follow the language chosen in the application. JBeam follows the system language.
 - Tools that take two points also accept a drag from the first to the second, in addition to two clicks. When panning this way, the drawing follows the pointer.
 - Escape cancels the active tool, in addition to right-click.

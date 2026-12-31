@@ -126,5 +126,7 @@
     }
   html {
     @apply font-sans;
+    /* 20 % larger than shadcn's compact default. Tailwind's sizes follow. */
+    font-size: 120%;
     }
 }

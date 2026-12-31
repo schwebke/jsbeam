@@ -5,7 +5,7 @@ import type { Viewport } from "./viewport.ts"
 const NORMAL_LINE = 1
 const THICK_LINE = 3
 
-export const DRAWING_FONT = '12px "Inter Variable", sans-serif'
+export const DRAWING_FONT = '14.4px "Inter Variable", sans-serif'
 
 /**
  * Draws from a current position. It takes world coordinates, or base units (`b`
@@ -132,7 +132,7 @@ export class Pen {
   }
 
   private arc(bR: number, startAngle: number, endAngle: number): void {
-    const r = Math.trunc(bR * this.baseSize)
+    const r = bR * this.baseSize
     this.context.beginPath()
     this.context.arc(
       this.align(this.x, NORMAL_LINE),

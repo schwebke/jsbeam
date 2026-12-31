@@ -30,7 +30,10 @@ shown, so they follow the chosen language.
   both can be compared side by side. `Pen` has the drawing functions of JBeam's
   `View`.
 - There are two units: coordinates of the model, and **base units** for symbols such
-  as supports and arrows. A base unit is 4 pixels, whatever the zoom.
+  as supports and arrows. A base unit is 4.8 pixels, whatever the zoom.
+- Interface, symbols and text are 20 % larger than the defaults of shadcn/ui and
+  JBeam: see `font-size` in `index.css`, `baseSize` in `app/state.ts` and
+  `DRAWING_FONT` in `pen.ts`. Users who want another size use the browser's zoom.
 - The z axis points down, as on the screen.
 - `Pen` aligns lines to whole pixels of the screen, which keeps them sharp.
 - `palette.ts` has the colours: JBeam's in light mode, adjusted ones in dark mode.

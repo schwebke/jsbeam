@@ -67,8 +67,8 @@ describe("showAll", () => {
     const viewport = showAll(DEFAULT_VIEWPORT, SIZE, model, BASE_SIZE)
     const start = toScreen(viewport, { x: 0, z: 0 })
     const end = toScreen(viewport, { x: 10, z: 2 })
-    expect(start.x).toBeCloseTo(76)
-    expect(end.x).toBeCloseTo(800 - 76)
+    expect(start.x).toBeCloseTo(79)
+    expect(end.x).toBeCloseTo(800 - 79)
     expect(start.y).toBeCloseTo(600 - end.y)
   })
 
@@ -79,7 +79,7 @@ describe("showAll", () => {
     ] as [number, number][]) {
       const model = modelWith([0, 0], end)
       const { scale } = showAll(DEFAULT_VIEWPORT, SIZE, model, BASE_SIZE)
-      expect(scale).toBeCloseTo((end[0] ? 800 - 152 : 600 - 152) / 10)
+      expect(scale).toBeCloseTo((end[0] ? 800 - 158 : 600 - 158) / 10)
     }
   })
 

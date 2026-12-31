@@ -38,7 +38,7 @@ const MIN_SCALE = 1e-9
 const MAX_SCALE = 1e9
 
 /** Of labels and values in the drawing, including some space. */
-const TEXT_HEIGHT = 16
+const TEXT_HEIGHT = 19
 
 export function toScreen(viewport: Viewport, point: WorldPoint): ScreenPoint {
   return {

@@ -96,7 +96,8 @@ const WHEEL_ZOOM_FACTOR = 1.1
 const DEFAULT_VIEW_SETTINGS: ViewSettings = {
   grid: 2,
   snapGrid: 1,
-  baseSize: 4,
+  // JBeam's 4, enlarged by 20 % like the user interface
+  baseSize: 4.8,
 }
 
 export const INITIAL_STATE: AppState = {
