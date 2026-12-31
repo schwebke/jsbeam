@@ -4,18 +4,23 @@ Structural analysis of plane frames and trusses in the browser: draw a structure
 apply supports and loads, and calculate displacements, internal forces and
 eigenmodes.
 
+**Use it at [jsbeam.schwebke.de](https://jsbeam.schwebke.de/).** There is nothing to install.
+
 JSBeam is the web port of [JBeam](https://github.com/schwebke/jbeam), a Java
 desktop application. It is a close port, with only some bug fixes and changes that
 suit a web application. Further improvements come later.
 
 The web application does what JBeam 4.1 does, apart from
 [a few parts](docs/adr/0001-parity-with-jbeam-except-known-defects.md) that are not ported.
-There is a manual in English and German, which the help menu opens, and a
+There is a manual in [English](https://jsbeam.schwebke.de/manual/en/index.html) and
+[German](https://jsbeam.schwebke.de/manual/de/index.html), and a
 [command line interface](docs/cli.md).
 
-To run the web application, unpack an archive from the
-[releases](https://github.com/schwebke/jsbeam/releases) into a folder of any web server,
-or start it from source as described [below](#development). Draw a structure with the "Node" and "Element" menus, or
+To host it yourself, unpack an archive from the
+[releases](https://github.com/schwebke/jsbeam/releases) into a folder of any web server.
+To start it from source, see [below](#development).
+
+Draw a structure with the "Node" and "Element" menus, or
 upload one of the [test models](tests/reference/models) with "File - upload". It
 reads and writes JBeam's JSON files, also compressed as `.json.gz`. It is made for
 desktop browsers and a mouse.
