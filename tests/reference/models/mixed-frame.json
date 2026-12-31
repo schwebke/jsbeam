@@ -1,0 +1,256 @@
+{
+  "version": "1.0",
+  "modelType": "structural",
+  "nodes": [
+    {
+      "id": "node-1",
+      "label": "",
+      "coordinates": {
+        "x": 0,
+        "z": 4
+      },
+      "constraints": {
+        "x": true,
+        "z": true,
+        "r": true
+      },
+      "loads": {
+        "fx": 0,
+        "fz": 0,
+        "m": 0
+      }
+    },
+    {
+      "id": "node-2",
+      "label": "",
+      "coordinates": {
+        "x": 0,
+        "z": -1
+      },
+      "constraints": {
+        "x": false,
+        "z": false,
+        "r": false
+      },
+      "loads": {
+        "fx": 5,
+        "fz": 0,
+        "m": 0
+      }
+    },
+    {
+      "id": "node-3",
+      "label": "",
+      "coordinates": {
+        "x": 6,
+        "z": -2
+      },
+      "constraints": {
+        "x": false,
+        "z": false,
+        "r": false
+      },
+      "loads": {
+        "fx": 0,
+        "fz": 8,
+        "m": 0
+      }
+    },
+    {
+      "id": "node-4",
+      "label": "",
+      "coordinates": {
+        "x": 11,
+        "z": -1
+      },
+      "constraints": {
+        "x": false,
+        "z": false,
+        "r": false
+      },
+      "loads": {
+        "fx": 0,
+        "fz": 0,
+        "m": 0
+      }
+    },
+    {
+      "id": "node-5",
+      "label": "",
+      "coordinates": {
+        "x": 11,
+        "z": 4
+      },
+      "constraints": {
+        "x": true,
+        "z": true,
+        "r": false
+      },
+      "loads": {
+        "fx": 0,
+        "fz": 0,
+        "m": 0
+      }
+    },
+    {
+      "id": "node-6",
+      "label": "",
+      "coordinates": {
+        "x": 6,
+        "z": -5
+      },
+      "constraints": {
+        "x": false,
+        "z": false,
+        "r": true
+      },
+      "loads": {
+        "fx": 0,
+        "fz": 3,
+        "m": 0
+      }
+    }
+  ],
+  "beams": [
+    {
+      "id": "beam-1",
+      "type": "ebbeam",
+      "label": "",
+      "nodeIds": [
+        "node-1",
+        "node-2"
+      ],
+      "material": {
+        "EA": 100000.0,
+        "EI": 10000.0
+      },
+      "mass": 1,
+      "distributedLoads": {
+        "vi": 0,
+        "vk": 0,
+        "ni": 0,
+        "nk": 0
+      },
+      "internalHinges": {
+        "ni": false,
+        "vi": false,
+        "mi": false,
+        "nk": false,
+        "vk": false,
+        "mk": false
+      }
+    },
+    {
+      "id": "beam-2",
+      "type": "ebsbeam",
+      "label": "",
+      "nodeIds": [
+        "node-2",
+        "node-3"
+      ],
+      "material": {
+        "EA": 100000.0,
+        "EI": 10000.0,
+        "GA": 5000.0
+      },
+      "mass": 1.4,
+      "distributedLoads": {
+        "vi": 0,
+        "vk": 0,
+        "ni": 0,
+        "nk": 0
+      },
+      "internalHinges": {
+        "ni": false,
+        "vi": false,
+        "mi": false,
+        "nk": false,
+        "vk": false,
+        "mk": false
+      }
+    },
+    {
+      "id": "beam-3",
+      "type": "ebbeam",
+      "label": "",
+      "nodeIds": [
+        "node-3",
+        "node-4"
+      ],
+      "material": {
+        "EA": 100000.0,
+        "EI": 10000.0
+      },
+      "mass": 1.4,
+      "distributedLoads": {
+        "vi": 0,
+        "vk": 0,
+        "ni": 0,
+        "nk": 0
+      },
+      "internalHinges": {
+        "ni": false,
+        "vi": false,
+        "mi": true,
+        "nk": false,
+        "vk": false,
+        "mk": false
+      }
+    },
+    {
+      "id": "beam-4",
+      "type": "ebsbeam",
+      "label": "",
+      "nodeIds": [
+        "node-5",
+        "node-4"
+      ],
+      "material": {
+        "EA": 100000.0,
+        "EI": 10000.0,
+        "GA": 5000.0
+      },
+      "mass": 0.8,
+      "distributedLoads": {
+        "vi": 0,
+        "vk": 0,
+        "ni": 0,
+        "nk": 0
+      },
+      "internalHinges": {
+        "ni": false,
+        "vi": false,
+        "mi": false,
+        "nk": false,
+        "vk": false,
+        "mk": false
+      }
+    },
+    {
+      "id": "beam-5",
+      "type": "truss",
+      "label": "",
+      "nodeIds": [
+        "node-2",
+        "node-6"
+      ],
+      "material": {
+        "EA": 30000.0
+      },
+      "mass": 0.2
+    },
+    {
+      "id": "beam-6",
+      "type": "truss",
+      "label": "",
+      "nodeIds": [
+        "node-6",
+        "node-4"
+      ],
+      "material": {
+        "EA": 30000.0
+      },
+      "mass": 0.2
+    }
+  ]
+}

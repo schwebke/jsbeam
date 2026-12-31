@@ -1,0 +1,328 @@
+{
+  "version": "1.0",
+  "modelType": "structural",
+  "nodes": [
+    {
+      "id": "node-1",
+      "label": "",
+      "coordinates": {
+        "x": 0,
+        "z": 0
+      },
+      "constraints": {
+        "x": true,
+        "z": true,
+        "r": true
+      },
+      "loads": {
+        "fx": 0,
+        "fz": 0,
+        "m": 0
+      }
+    },
+    {
+      "id": "node-2",
+      "label": "",
+      "coordinates": {
+        "x": 4,
+        "z": 3
+      },
+      "constraints": {
+        "x": false,
+        "z": false,
+        "r": false
+      },
+      "loads": {
+        "fx": 0,
+        "fz": 0,
+        "m": 0
+      }
+    },
+    {
+      "id": "node-3",
+      "label": "",
+      "coordinates": {
+        "x": 20,
+        "z": 0
+      },
+      "constraints": {
+        "x": true,
+        "z": true,
+        "r": true
+      },
+      "loads": {
+        "fx": 0,
+        "fz": 0,
+        "m": 0
+      }
+    },
+    {
+      "id": "node-4",
+      "label": "",
+      "coordinates": {
+        "x": 17,
+        "z": 4
+      },
+      "constraints": {
+        "x": false,
+        "z": false,
+        "r": false
+      },
+      "loads": {
+        "fx": 0,
+        "fz": 0,
+        "m": 0
+      }
+    },
+    {
+      "id": "node-5",
+      "label": "",
+      "coordinates": {
+        "x": 40,
+        "z": 0
+      },
+      "constraints": {
+        "x": true,
+        "z": true,
+        "r": true
+      },
+      "loads": {
+        "fx": 0,
+        "fz": 0,
+        "m": 0
+      }
+    },
+    {
+      "id": "node-6",
+      "label": "",
+      "coordinates": {
+        "x": 35,
+        "z": -2
+      },
+      "constraints": {
+        "x": false,
+        "z": false,
+        "r": false
+      },
+      "loads": {
+        "fx": 0,
+        "fz": 0,
+        "m": 0
+      }
+    },
+    {
+      "id": "node-7",
+      "label": "",
+      "coordinates": {
+        "x": 60,
+        "z": 0
+      },
+      "constraints": {
+        "x": true,
+        "z": true,
+        "r": true
+      },
+      "loads": {
+        "fx": 0,
+        "fz": 0,
+        "m": 0
+      }
+    },
+    {
+      "id": "node-8",
+      "label": "",
+      "coordinates": {
+        "x": 62,
+        "z": -5
+      },
+      "constraints": {
+        "x": false,
+        "z": false,
+        "r": false
+      },
+      "loads": {
+        "fx": 0,
+        "fz": 0,
+        "m": 0
+      }
+    },
+    {
+      "id": "node-9",
+      "label": "",
+      "coordinates": {
+        "x": 80,
+        "z": 0
+      },
+      "constraints": {
+        "x": true,
+        "z": true,
+        "r": true
+      },
+      "loads": {
+        "fx": 0,
+        "fz": 0,
+        "m": 0
+      }
+    },
+    {
+      "id": "node-10",
+      "label": "",
+      "coordinates": {
+        "x": 80,
+        "z": -6
+      },
+      "constraints": {
+        "x": false,
+        "z": false,
+        "r": false
+      },
+      "loads": {
+        "fx": 0,
+        "fz": 0,
+        "m": 0
+      }
+    }
+  ],
+  "beams": [
+    {
+      "id": "beam-1",
+      "type": "ebbeam",
+      "label": "vi",
+      "nodeIds": [
+        "node-1",
+        "node-2"
+      ],
+      "material": {
+        "EA": 100000.0,
+        "EI": 10000.0
+      },
+      "mass": 0,
+      "distributedLoads": {
+        "vi": 3,
+        "vk": 0,
+        "ni": 0,
+        "nk": 0
+      },
+      "internalHinges": {
+        "ni": false,
+        "vi": false,
+        "mi": false,
+        "nk": false,
+        "vk": false,
+        "mk": false
+      }
+    },
+    {
+      "id": "beam-2",
+      "type": "ebbeam",
+      "label": "vk",
+      "nodeIds": [
+        "node-3",
+        "node-4"
+      ],
+      "material": {
+        "EA": 100000.0,
+        "EI": 10000.0
+      },
+      "mass": 0,
+      "distributedLoads": {
+        "vi": 0,
+        "vk": 3,
+        "ni": 0,
+        "nk": 0
+      },
+      "internalHinges": {
+        "ni": false,
+        "vi": false,
+        "mi": false,
+        "nk": false,
+        "vk": false,
+        "mk": false
+      }
+    },
+    {
+      "id": "beam-3",
+      "type": "ebbeam",
+      "label": "ni",
+      "nodeIds": [
+        "node-5",
+        "node-6"
+      ],
+      "material": {
+        "EA": 100000.0,
+        "EI": 10000.0
+      },
+      "mass": 0,
+      "distributedLoads": {
+        "vi": 0,
+        "vk": 0,
+        "ni": 2,
+        "nk": 0
+      },
+      "internalHinges": {
+        "ni": false,
+        "vi": false,
+        "mi": false,
+        "nk": false,
+        "vk": false,
+        "mk": false
+      }
+    },
+    {
+      "id": "beam-4",
+      "type": "ebbeam",
+      "label": "nk",
+      "nodeIds": [
+        "node-7",
+        "node-8"
+      ],
+      "material": {
+        "EA": 100000.0,
+        "EI": 10000.0
+      },
+      "mass": 0,
+      "distributedLoads": {
+        "vi": 0,
+        "vk": 0,
+        "ni": 0,
+        "nk": 2
+      },
+      "internalHinges": {
+        "ni": false,
+        "vi": false,
+        "mi": false,
+        "nk": false,
+        "vk": false,
+        "mk": false
+      }
+    },
+    {
+      "id": "beam-5",
+      "type": "ebbeam",
+      "label": "all",
+      "nodeIds": [
+        "node-9",
+        "node-10"
+      ],
+      "material": {
+        "EA": 100000.0,
+        "EI": 10000.0
+      },
+      "mass": 0,
+      "distributedLoads": {
+        "vi": 1.5,
+        "vk": -4,
+        "ni": 2,
+        "nk": -0.5
+      },
+      "internalHinges": {
+        "ni": false,
+        "vi": false,
+        "mi": false,
+        "nk": false,
+        "vk": false,
+        "mk": false
+      }
+    }
+  ]
+}

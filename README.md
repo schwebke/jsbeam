@@ -16,6 +16,8 @@ use yet.
 - [Glossary](GLOSSARY.md): the terms used in the application and the code
 - [Parity with JBeam](docs/adr/0001-parity-with-jbeam-except-known-defects.md):
   what stays the same, and where JSBeam differs on purpose
+- [Reference results](tests/reference/README.md): test models with JBeam's
+  results, which the calculation is checked against
 
 ## Development
 

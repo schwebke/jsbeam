@@ -1,0 +1,136 @@
+{
+  "version": "1.0",
+  "modelType": "structural",
+  "nodes": [
+    {
+      "id": "node-1",
+      "label": "",
+      "coordinates": {
+        "x": 0,
+        "z": 0
+      },
+      "constraints": {
+        "x": true,
+        "z": true,
+        "r": true
+      },
+      "loads": {
+        "fx": 0,
+        "fz": 0,
+        "m": 0
+      }
+    },
+    {
+      "id": "node-2",
+      "label": "",
+      "coordinates": {
+        "x": 0,
+        "z": -4
+      },
+      "constraints": {
+        "x": false,
+        "z": false,
+        "r": false
+      },
+      "loads": {
+        "fx": 0,
+        "fz": 0,
+        "m": 0
+      }
+    },
+    {
+      "id": "node-3",
+      "label": "",
+      "coordinates": {
+        "x": 10,
+        "z": 0
+      },
+      "constraints": {
+        "x": true,
+        "z": true,
+        "r": true
+      },
+      "loads": {
+        "fx": 0,
+        "fz": 0,
+        "m": 0
+      }
+    },
+    {
+      "id": "node-4",
+      "label": "",
+      "coordinates": {
+        "x": 10,
+        "z": -4
+      },
+      "constraints": {
+        "x": false,
+        "z": false,
+        "r": false
+      },
+      "loads": {
+        "fx": 0,
+        "fz": 0,
+        "m": 0
+      }
+    }
+  ],
+  "beams": [
+    {
+      "id": "beam-1",
+      "type": "ebbeam",
+      "label": "",
+      "nodeIds": [
+        "node-1",
+        "node-2"
+      ],
+      "material": {
+        "EA": 100000.0,
+        "EI": 10000.0
+      },
+      "mass": 2,
+      "distributedLoads": {
+        "vi": 0,
+        "vk": 0,
+        "ni": 0,
+        "nk": 0
+      },
+      "internalHinges": {
+        "ni": false,
+        "vi": false,
+        "mi": false,
+        "nk": false,
+        "vk": false,
+        "mk": false
+      }
+    },
+    {
+      "id": "beam-2",
+      "type": "ebbeam",
+      "label": "",
+      "nodeIds": [
+        "node-3",
+        "node-4"
+      ],
+      "material": {
+        "EA": 100000.0,
+        "EI": 10000.0
+      },
+      "mass": 2,
+      "distributedLoads": {
+        "vi": 0,
+        "vk": 0,
+        "ni": 0,
+        "nk": 0
+      },
+      "internalHinges": {
+        "ni": false,
+        "vi": false,
+        "mi": false,
+        "nk": false,
+        "vk": false,
+        "mk": false
+      }
+    }
+  ]
+}
