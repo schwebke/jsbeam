@@ -5,15 +5,17 @@ apply supports and loads, and calculate displacements, internal forces and
 eigenmodes.
 
 JSBeam is the web port of [JBeam](https://github.com/schwebke/jbeam), a Java
-desktop application. It aims to behave like the original first and to improve on
-it afterwards.
+desktop application. It is a close port, with only some bug fixes and changes that
+suit a web application. Further improvements come later.
 
-**Status:** not released yet. The web application does what JBeam 4.1 does, apart from
+The web application does what JBeam 4.1 does, apart from
 [a few parts](docs/adr/0001-parity-with-jbeam-except-known-defects.md) that are not ported.
-There is a manual in [English](manual/en/introduction.md) and
-[German](manual/de/introduction.md), and a [command line interface](docs/cli.md).
+There is a manual in English and German, which the help menu opens, and a
+[command line interface](docs/cli.md).
 
-To try the web application, start it as described [below](#development). Draw a structure with the "Node" and "Element" menus, or
+To run the web application, unpack an archive from the
+[releases](https://github.com/schwebke/jsbeam/releases) into a folder of any web server,
+or start it from source as described [below](#development). Draw a structure with the "Node" and "Element" menus, or
 upload one of the [test models](tests/reference/models) with "File - upload". It
 reads and writes JBeam's JSON files, also compressed as `.json.gz`. It is made for
 desktop browsers and a mouse.
@@ -36,6 +38,8 @@ these names in the drawing. HTML results come with a drawing that has them.
 - [Web application](docs/app.md): code structure, drawing, mouse,
   keyboard, results, how models are kept, and languages
 - [Manual](docs/manual.md): how the user manual is written and built
+- [Releasing](docs/releasing.md): commit messages, versions and archives
+- [Changelog](CHANGELOG.md)
 - [Calculation core](docs/core.md): code structure, file format and tests
 - [Reference results](tests/reference/README.md): test models with JBeam's
   results, which the calculation is checked against
@@ -51,7 +55,10 @@ npm run dev      # start the development server
 npm run build    # check types and build
 npm test         # run the tests
 npm run lint
+npm run package  # build the archives of a release
 ```
+
+Commit messages follow [Conventional Commits](docs/releasing.md#commit-messages).
 
 Add shadcn/ui components with `npx shadcn@latest add <name>`. They are placed in
 `src/components/ui`.
