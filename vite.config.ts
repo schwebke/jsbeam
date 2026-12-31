@@ -10,6 +10,10 @@ export default defineConfig({
   // Works in any folder of a website
   base: "./",
   plugins: [react(), tailwindcss(), manual()],
+  build: {
+    // The licenses of the libraries have to come with the built application
+    license: { fileName: "licenses.txt" },
+  },
   test: {
     include: ["tests/**/*.test.ts"],
   },
