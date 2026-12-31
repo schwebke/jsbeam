@@ -7,7 +7,9 @@ cannot change unnoticed.
 - `models/`: model files, which can be opened in JBeam
 - `results/`: JBeam's results as `<model>.static.json` and `<model>.modal.json`,
   in the format described in JBeam's
-  [json-results.md](https://github.com/schwebke/jbeam/blob/master/doc/architecture/json-results.md)
+  [json-results.md](https://github.com/schwebke/jbeam/blob/master/doc/architecture/json-results.md),
+  and for some models as text and HTML: `<model>.labeled.*` with labeled items
+  only, `<model>.all.*` with all items
 
 ## Origin
 

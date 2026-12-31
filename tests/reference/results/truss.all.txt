@@ -1,0 +1,56 @@
+JBeam Results
+
+
+   Support Reactions
+      Node 'A' (node-1)
+         Fx = 0.500
+         Fz = -3.174
+         M  = 0.000
+      Node 'B' (node-2)
+         Fz = -10.276
+         M  = 0.000
+      Node 'C' (node-3)
+         Fz = -3.549
+         M  = 0.000
+      Node 'D' (node-4)
+         M  = 0.000
+      Node 'E' (node-5)
+         M  = 0.000
+
+   Nodal Displacements
+      Node 'A' (node-1)
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node 'B' (node-2)
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node 'C' (node-3)
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node 'D' (node-4)
+         dx = 0.001
+         dz = 0.002
+         dr = 0.000
+      Node 'E' (node-5)
+         dx = 0.001
+         dz = 0.002
+         dr = 0.000
+
+   Stress Resultants
+      Truss beam-1
+         N  = 1.616
+      Truss beam-2
+         N  = -0.972
+      Truss beam-3
+         N  = -3.815
+      Truss beam-4
+         N  = -8.213
+      Truss beam-5
+         N  = -3.966
+      Truss beam-6
+         N  = -4.088
+      Truss beam-7
+         N  = -0.061

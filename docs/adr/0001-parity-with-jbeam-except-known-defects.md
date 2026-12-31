@@ -4,7 +4,7 @@ JSBeam first reproduces the behaviour of the Java application, so that its manua
 
 We deliberately deviate where JBeam 4.1.0 is wrong. The Java calculation stays unchanged, so these cases are excluded from the comparison with it:
 
-- **Kinematic systems** are reported as an error that names the node and the direction that can move freely. JBeam accepts them and marks the results as valid. This includes nodes that only trusses connect to and whose rotation is not constrained: as JBeam's manual says, users have to constrain it.
+- **Kinematic systems** are reported as an error that names the node and the direction that can move freely. JBeam accepts them and marks the results as valid. This includes nodes that only trusses connect to and whose rotation is not constrained: as JBeam's manual says, users have to constrain it. Hinges that let an element move on its own, such as normal force hinges at both ends, are reported with the element's name, and so are elements without length.
 - **Loads do not affect modal results.** In JBeam, distributed loads leak into the stress resultants of eigenmodes.
 - **A static calculation discards earlier eigenmodes.** In JBeam, "next mode" then overwrites the static results.
 - **Support reactions include loads applied directly in a constrained direction**, so that reactions and loads balance. JBeam leaves these loads out, and they appear nowhere in its results.
@@ -15,6 +15,7 @@ We deliberately deviate where JBeam 4.1.0 is wrong. The Java calculation stays u
 We also deviate where a browser or today's habits call for it:
 
 - The CLI always writes English labels and a decimal point. JBeam's CLI follows the system language for numbers and a locale file for labels.
+- Special characters in labels are escaped in the HTML output. JBeam writes them as they are, so a label could break the page or run a script.
 - Edits can be undone and redone.
 - Results are discarded only when the model really changes, not when a properties dialog is opened and cancelled.
 - Turning the mouse wheel up zooms in, around the pointer. JBeam zooms in on turning it down, around the centre of the view.

@@ -1,0 +1,29 @@
+JBeam Results
+
+
+   Support Reactions
+      Node 'A' (node-1)
+         Fx = 0.000
+         Fz = -11.250
+         M  = 29.167
+      Node 'B' (node-2)
+         Fz = -13.750
+
+   Nodal Displacements
+      Node 'A' (node-1)
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node 'B' (node-2)
+         dx = 0.000
+         dz = 0.000
+         dr = 0.006
+
+   Stress Resultants
+      EB-beam 'Element 1' (beam-1)
+         Ni = 0.000
+         Vi = 11.250
+         Mi = -29.167
+         Nk = 0.000
+         Vk = -13.750
+         Mk = 0.000

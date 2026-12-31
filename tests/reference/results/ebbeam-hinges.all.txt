@@ -1,0 +1,348 @@
+JBeam Results
+
+
+   Support Reactions
+      Node node-1
+         Fx = -1.009
+         Fz = 1.346
+         M  = -3.967
+      Node node-3
+         Fx = -7.741
+         Fz = -3.596
+         M  = -0.323
+      Node node-4
+         Fx = 3.860
+         Fz = -5.147
+         M  = 0.288
+      Node node-6
+         Fx = -8.610
+         Fz = -6.603
+         M  = -4.320
+      Node node-7
+         Fx = -1.836
+         Fz = 0.137
+         M  = 0.000
+      Node node-9
+         Fx = 6.086
+         Fz = -9.887
+         M  = -23.556
+      Node node-10
+         Fx = -0.858
+         Fz = 4.007
+         M  = -2.232
+      Node node-12
+         Fx = 3.608
+         Fz = -2.757
+         M  = -5.539
+      Node node-13
+         Fx = -16.166
+         Fz = -4.312
+         M  = -19.459
+      Node node-15
+         Fx = 7.416
+         Fz = 2.062
+         M  = -5.854
+      Node node-16
+         Fx = 3.395
+         Fz = -7.182
+         M  = -3.798
+      Node node-18
+         Fx = -8.145
+         Fz = -4.568
+         M  = -2.559
+      Node node-19
+         Fx = -2.950
+         Fz = -2.147
+         M  = 0.000
+      Node node-21
+         Fx = 7.200
+         Fz = -7.603
+         M  = -27.010
+      Node node-22
+         Fx = 1.526
+         Fz = 0.610
+         M  = -4.016
+      Node node-24
+         Fx = 1.224
+         Fz = 0.640
+         M  = 3.695
+      Node node-25
+         Fx = 1.170
+         Fz = 0.878
+         M  = 4.167
+      Node node-27
+         Fx = -9.920
+         Fz = -3.128
+         M  = 3.537
+      Node node-28
+         Fx = 0.000
+         Fz = 0.000
+         M  = 0.000
+      Node node-30
+         Fx = -4.750
+         Fz = -11.750
+         M  = -23.333
+
+   Nodal Displacements
+      Node node-1
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-2
+         dx = 0.000
+         dz = -0.000
+         dr = -0.000
+      Node node-3
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-4
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-5
+         dx = 0.000
+         dz = 0.000
+         dr = -0.000
+      Node node-6
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-7
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-8
+         dx = -0.002
+         dz = 0.005
+         dr = 0.002
+      Node node-9
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-10
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-11
+         dx = -0.000
+         dz = 0.001
+         dr = -0.000
+      Node node-12
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-13
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-14
+         dx = -0.001
+         dz = 0.003
+         dr = 0.002
+      Node node-15
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-16
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-17
+         dx = 0.000
+         dz = 0.000
+         dr = -0.000
+      Node node-18
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-19
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-20
+         dx = -0.003
+         dz = 0.008
+         dr = 0.004
+      Node node-21
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-22
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-23
+         dx = 0.001
+         dz = -0.002
+         dr = -0.001
+      Node node-24
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-25
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-26
+         dx = 0.001
+         dz = -0.001
+         dr = -0.001
+      Node node-27
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-28
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-29
+         dx = -0.002
+         dz = 0.006
+         dr = 0.003
+      Node node-30
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+
+   Stress Resultants
+      EB-beam 'hinge ni' (beam-1)
+         Ni = -0.000
+         Vi = -1.682
+         Mi = 3.967
+         Nk = -3.750
+         Vk = 4.568
+         Mk = -0.277
+      EB-beam beam-2
+         Ni = -8.481
+         Vi = -0.963
+         Mi = 2.723
+         Nk = -8.481
+         Vk = -0.963
+         Mk = -0.323
+      EB-beam 'hinge vi' (beam-3)
+         Ni = 6.434
+         Vi = 0.000
+         Mi = -0.288
+         Nk = 2.684
+         Vk = 6.250
+         Mk = 3.878
+      EB-beam beam-4
+         Ni = -10.257
+         Vi = -3.541
+         Mi = 6.878
+         Nk = -10.257
+         Vk = -3.541
+         Mk = -4.320
+      EB-beam 'hinge mi' (beam-5)
+         Ni = -1.654
+         Vi = 0.809
+         Mi = 0.000
+         Nk = -5.693
+         Vk = 7.541
+         Mk = 9.191
+      EB-beam beam-6
+         Ni = 2.647
+         Vi = -11.304
+         Mi = 12.191
+         Nk = 2.647
+         Vk = -11.304
+         Mk = -23.556
+      EB-beam 'hinge nk' (beam-7)
+         Ni = 4.039
+         Vi = -0.692
+         Mi = 2.232
+         Nk = 0.000
+         Vk = 6.040
+         Mk = 3.339
+      EB-beam beam-8
+         Ni = 2.551
+         Vi = -3.756
+         Mi = 6.339
+         Nk = 2.551
+         Vk = -3.756
+         Mk = -5.539
+      EB-beam 'hinge vk' (beam-9)
+         Ni = 15.520
+         Vi = -6.250
+         Mi = 19.459
+         Nk = 11.770
+         Vk = 0.000
+         Mk = -7.624
+      EB-beam beam-10
+         Ni = 7.687
+         Vi = -0.389
+         Mi = -4.624
+         Nk = 7.687
+         Vk = -0.389
+         Mk = -5.854
+      EB-beam 'hinge mk' (beam-11)
+         Ni = 7.783
+         Vi = -1.593
+         Mi = 3.798
+         Nk = 4.033
+         Vk = 4.657
+         Mk = 0.000
+      EB-beam beam-12
+         Ni = -9.172
+         Vi = -1.758
+         Mi = 3.000
+         Nk = -9.172
+         Vk = -1.758
+         Mk = -2.559
+      EB-beam 'hinge mi mk' (beam-13)
+         Ni = -3.536
+         Vi = -0.898
+         Mi = 0.000
+         Nk = -7.575
+         Vk = 5.834
+         Mk = 0.000
+      EB-beam beam-14
+         Ni = 4.426
+         Vi = -9.490
+         Mi = 3.000
+         Nk = 4.426
+         Vk = -9.490
+         Mk = -27.010
+      EB-beam 'hinge ni mk' (beam-15)
+         Ni = -0.000
+         Vi = -1.643
+         Mi = 4.016
+         Nk = -4.039
+         Vk = 5.088
+         Mk = 0.000
+      EB-beam beam-16
+         Ni = 1.364
+         Vi = 0.220
+         Mi = 3.000
+         Nk = 1.364
+         Vk = 0.220
+         Mk = 3.695
+      EB-beam 'hinge vi mk' (beam-17)
+         Ni = -1.463
+         Vi = 0.000
+         Mi = -4.167
+         Nk = -5.213
+         Vk = 6.250
+         Mk = 0.000
+      EB-beam beam-18
+         Ni = -10.400
+         Vi = 0.170
+         Mi = 3.000
+         Nk = -10.400
+         Vk = 0.170
+         Mk = 3.537
+      EB-beam 'hinge ni vi mi' (beam-19)
+         Ni = -0.000
+         Vi = 0.000
+         Mi = 0.000
+         Nk = -3.750
+         Vk = 6.250
+         Mk = 4.167
+      EB-beam beam-20
+         Ni = -8.222
+         Vi = -9.645
+         Mi = 7.167
+         Nk = -8.222
+         Vk = -9.645
+         Mk = -23.333

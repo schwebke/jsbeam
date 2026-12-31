@@ -1,0 +1,73 @@
+JBeam Results
+
+
+   Support Reactions
+      Node node-1
+         Fx = 7.178
+         Fz = -14.393
+         M  = -4.848
+      Node node-5
+         Fx = -10.678
+         Fz = -24.107
+      Node node-6
+         M  = 0.000
+
+   Nodal Displacements
+      Node node-1
+         dx = 0.000
+         dz = 0.000
+         dr = 0.000
+      Node node-2
+         dx = 0.009
+         dz = 0.001
+         dr = -0.007
+      Node node-3
+         dx = 0.020
+         dz = 0.073
+         dr = -0.012
+      Node node-4
+         dx = 0.034
+         dz = 0.001
+         dr = 0.006
+      Node node-5
+         dx = 0.000
+         dz = 0.000
+         dr = -0.009
+      Node node-6
+         dx = 0.020
+         dz = 0.019
+         dr = 0.000
+
+   Stress Resultants
+      EB-beam beam-1
+         Ni = -14.393
+         Vi = -7.178
+         Mi = 4.848
+         Nk = -14.393
+         Vk = -7.178
+         Mk = -31.042
+      EB-beam beam-2
+         Ni = -12.136
+         Vi = 11.186
+         Mi = -31.042
+         Nk = -12.136
+         Vk = -0.980
+         Mk = 0.000
+      EB-beam beam-3
+         Ni = -13.264
+         Vi = -4.456
+         Mi = -0.000
+         Nk = -15.813
+         Vk = -22.303
+         Mk = -61.723
+      EB-beam beam-4
+         Ni = -24.107
+         Vi = 10.678
+         Mi = -0.000
+         Nk = -26.607
+         Vk = 13.178
+         Mk = 61.723
+      Truss beam-5
+         N  = -2.458
+      Truss beam-6
+         N  = -2.619

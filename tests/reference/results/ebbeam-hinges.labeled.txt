@@ -1,0 +1,78 @@
+JBeam Results
+
+
+   Support Reactions
+
+   Nodal Displacements
+
+   Stress Resultants
+      EB-beam 'hinge ni' (beam-1)
+         Ni = -0.000
+         Vi = -1.682
+         Mi = 3.967
+         Nk = -3.750
+         Vk = 4.568
+         Mk = -0.277
+      EB-beam 'hinge vi' (beam-3)
+         Ni = 6.434
+         Vi = 0.000
+         Mi = -0.288
+         Nk = 2.684
+         Vk = 6.250
+         Mk = 3.878
+      EB-beam 'hinge mi' (beam-5)
+         Ni = -1.654
+         Vi = 0.809
+         Mi = 0.000
+         Nk = -5.693
+         Vk = 7.541
+         Mk = 9.191
+      EB-beam 'hinge nk' (beam-7)
+         Ni = 4.039
+         Vi = -0.692
+         Mi = 2.232
+         Nk = 0.000
+         Vk = 6.040
+         Mk = 3.339
+      EB-beam 'hinge vk' (beam-9)
+         Ni = 15.520
+         Vi = -6.250
+         Mi = 19.459
+         Nk = 11.770
+         Vk = 0.000
+         Mk = -7.624
+      EB-beam 'hinge mk' (beam-11)
+         Ni = 7.783
+         Vi = -1.593
+         Mi = 3.798
+         Nk = 4.033
+         Vk = 4.657
+         Mk = 0.000
+      EB-beam 'hinge mi mk' (beam-13)
+         Ni = -3.536
+         Vi = -0.898
+         Mi = 0.000
+         Nk = -7.575
+         Vk = 5.834
+         Mk = 0.000
+      EB-beam 'hinge ni mk' (beam-15)
+         Ni = -0.000
+         Vi = -1.643
+         Mi = 4.016
+         Nk = -4.039
+         Vk = 5.088
+         Mk = 0.000
+      EB-beam 'hinge vi mk' (beam-17)
+         Ni = -1.463
+         Vi = 0.000
+         Mi = -4.167
+         Nk = -5.213
+         Vk = 6.250
+         Mk = 0.000
+      EB-beam 'hinge ni vi mi' (beam-19)
+         Ni = -0.000
+         Vi = 0.000
+         Mi = 0.000
+         Nk = -3.750
+         Vk = 6.250
+         Mk = 4.167
