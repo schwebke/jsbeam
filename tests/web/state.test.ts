@@ -147,6 +147,15 @@ describe("wheel", () => {
   })
 })
 
+describe("show names", () => {
+  it("is switched on and off, and off again with another model", () => {
+    const shown = run(START, command("show-names"))
+    expect(shown.viewSettings.showNames).toBe(true)
+    expect(run(shown, command("show-names")).viewSettings.showNames).toBe(false)
+    expect(run(shown, command("new")).viewSettings.showNames).toBe(false)
+  })
+})
+
 describe("opening a file", () => {
   const model = {
     nodes: [node("a", 1000, 0), node("b", 1010, 0)],

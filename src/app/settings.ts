@@ -14,6 +14,8 @@ export interface ViewSettings extends ResultScales {
   readonly checkRadius: number
   /** Size of symbols in pixels per base unit. */
   readonly baseSize: number
+  /** Names objects without a label as in the results, such as `node-1`. */
+  readonly showNames: boolean
   /** The scales of results follow the results, see `automaticScales`. */
   readonly automaticScales: boolean
   readonly defaultEA: ElementDefaults["EA"]
@@ -22,7 +24,8 @@ export interface ViewSettings extends ResultScales {
   readonly defaultMass: ElementDefaults["mass"]
 }
 
-export type SettingId = keyof ViewSettings
+/** The settings that are changed in dialogs. */
+export type SettingId = Exclude<keyof ViewSettings, "showNames">
 
 export const DEFAULT_VIEW_SETTINGS: ViewSettings = {
   grid: 2,
@@ -30,6 +33,7 @@ export const DEFAULT_VIEW_SETTINGS: ViewSettings = {
   checkRadius: 5,
   // JBeam's 4, enlarged by 20 % like the user interface
   baseSize: 4.8,
+  showNames: false,
   automaticScales: true,
   ...DEFAULT_RESULT_SCALES,
   defaultEA: 1e5,

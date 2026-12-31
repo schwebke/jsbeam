@@ -46,6 +46,7 @@ export const de: Texts = {
     pan: "Schieben",
     "zoom-window": "Zoom Fenster",
     "show-all": "Zoom Alles",
+    "show-names": "Namen anzeigen",
     "node-free": "Frei",
     "node-x": "x festhalten",
     "node-z": "z festhalten",

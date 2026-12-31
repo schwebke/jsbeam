@@ -26,6 +26,7 @@ export type Command =
   | "pan"
   | "zoom-window"
   | "show-all"
+  | "show-names"
   // Node
   | "node-free"
   | "node-x"

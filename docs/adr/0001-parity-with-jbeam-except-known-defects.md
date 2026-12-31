@@ -49,3 +49,4 @@ We also deviate where a browser or today's habits call for it:
 - Results of EBS beams are drawn once. JBeam draws them twice, so their half-transparent diagrams are darker than those of EB beams.
 - Exported results open in a new tab with a download button. JBeam asks for a file name, writes the file and opens only HTML.
 - HTML results have the style of the application, and leave out empty tables. The CLI still writes JBeam's HTML with the format `html-classic`, which keeps the output comparable.
+- The names of objects without a label, as used in results and messages, can be shown in the drawing. In JBeam, nothing relates them to it.

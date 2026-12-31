@@ -46,6 +46,7 @@ export const en: Texts = {
     pan: "pan",
     "zoom-window": "zoom window",
     "show-all": "show all",
+    "show-names": "show names",
     "node-free": "free",
     "node-x": "x constrained",
     "node-z": "z constrained",

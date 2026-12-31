@@ -1,6 +1,7 @@
 // Ported from JBeam's TrussRenderer, EBBeamRenderer and EBSBeamRenderer. The
 // last two draw the same.
 import type { EBBeam, EBSBeam, Element, Node } from "../core/model.ts"
+import { hasLabel } from "../core/names.ts"
 import type { Pen } from "./pen.ts"
 
 interface Vector {
@@ -13,7 +14,9 @@ export function drawElement(
   element: Element,
   n1: Node,
   n2: Node,
-  showLoads: boolean
+  showLoads: boolean,
+  /** Shown if there is no label. */
+  name: string | null
 ): void {
   const oldColor = pen.color
   // From start to end, and the normal: across it with length 1
@@ -38,11 +41,12 @@ export function drawElement(
     drawHinges(pen, element, n1, n2, { x: r.x / l, z: r.z / l }, n)
   }
 
-  if (element.label !== "") {
-    pen.color = pen.palette.label
+  const text = hasLabel(element) ? element.label : name
+  if (text !== null) {
+    pen.color = hasLabel(element) ? pen.palette.label : pen.palette.name
     pen.move(n1.x + 0.5 * r.x, n1.z + 0.5 * r.z)
     pen.moveBRel(4 * n.x, 4 * n.z)
-    pen.drawString(element.label)
+    pen.drawString(text)
   }
 
   pen.color = oldColor

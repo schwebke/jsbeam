@@ -53,6 +53,8 @@ shown, so they follow the chosen language.
 - Interface, symbols and text are 20 % larger than the defaults of shadcn/ui and
   JBeam: see `font-size` in `index.css`, `baseSize` in `app/state.ts` and
   `DRAWING_FONT` in `pen.ts`. Users who want another size use the browser's zoom.
+- Results and messages call objects without a label `node-1` or `beam-3`, by their
+  position in the model. "Preferences - show names" writes these names next to them.
 - The z axis points down, as on the screen.
 - `Pen` aligns lines to whole pixels of the screen, which keeps them sharp.
 - `palette.ts` has the colours: JBeam's in light mode, adjusted ones in dark mode.

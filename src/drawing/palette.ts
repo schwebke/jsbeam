@@ -6,6 +6,8 @@ export interface Palette {
   /** Distributed loads along the element. */
   readonly loadAlong: string
   readonly label: string
+  /** Of objects without a label. */
+  readonly name: string
   /** The displaced structure. */
   readonly displacement: string
   readonly stressResultant: string
@@ -24,6 +26,7 @@ export const LIGHT_PALETTE: Palette = {
   load: "#ff0000",
   loadAlong: "#00ff00",
   label: "#00b200",
+  name: "#71717a",
   displacement: "#0000ff",
   stressResultant: "#ff0000",
   stressResultantFill: "rgb(255 255 0 / 50%)",
@@ -37,6 +40,7 @@ export const DARK_PALETTE: Palette = {
   load: "#f87171",
   loadAlong: "#22c55e",
   label: "#4ade80",
+  name: "#a1a1aa",
   displacement: "#60a5fa",
   stressResultant: "#f87171",
   stressResultantFill: "rgb(250 204 21 / 35%)",

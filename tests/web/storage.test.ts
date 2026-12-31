@@ -97,6 +97,7 @@ describe("current work", () => {
         ...DEFAULT_VIEW_SETTINGS,
         defaultEA: 3,
         automaticScales: false,
+        showNames: true,
       },
     }
     work.saveView(view)

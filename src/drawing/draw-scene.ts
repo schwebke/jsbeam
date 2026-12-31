@@ -1,6 +1,7 @@
 // Ported from JBeam's View.paint.
 import type { Results } from "../core/analysis.ts"
 import type { Element, Model, Node } from "../core/model.ts"
+import { elementName, nodeName } from "../core/names.ts"
 import { drawElement } from "./draw-element.ts"
 import { drawNode } from "./draw-node.ts"
 import { drawElementResults } from "./draw-results.ts"
@@ -37,6 +38,8 @@ export interface Scene {
   readonly model: Model
   /** Null if there are none, or none of them is shown. */
   readonly results: SceneResults | null
+  /** Shows the names of objects without a label. */
+  readonly showNames: boolean
   readonly selectedNodeIds: ReadonlySet<string>
   readonly selectedElementIds: ReadonlySet<string>
   /** The node that a click would use, if the active tool needs one. */
@@ -74,6 +77,16 @@ export function drawScene(
         )
       : []
   )
+  // By object, as nodes and elements may have the same ids
+  const names = new Map<Node | Element, string>(
+    scene.showNames
+      ? [
+          ...model.nodes.map((node, i) => [node, nodeName(i)] as const),
+          ...model.elements.map((e, i) => [e, elementName(i)] as const),
+        ]
+      : []
+  )
+  const nameOf = (object: Node | Element) => names.get(object) ?? null
   const drawObjects = (
     elements: readonly Element[],
     nodesToDraw: readonly Node[],
@@ -88,11 +101,18 @@ export function drawScene(
           const { shown, scales } = scene.results
           drawElementResults(pen, elementResults, shown, scales)
         }
-        drawElement(pen, element, n1, n2, scene.results === null)
+        drawElement(
+          pen,
+          element,
+          n1,
+          n2,
+          scene.results === null,
+          nameOf(element)
+        )
       }
     }
     for (const node of nodesToDraw) {
-      drawNode(pen, node, scene.formatNumber)
+      drawNode(pen, node, scene.formatNumber, nameOf(node))
     }
   }
   drawObjects(model.elements, model.nodes, true)

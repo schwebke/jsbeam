@@ -656,6 +656,11 @@ function runCommand(state: AppState, command: Command): AppState {
         ...state,
         viewport: showAll(viewport, size, model, state.viewSettings.baseSize),
       }
+    case "show-names": {
+      const { viewSettings } = state
+      const showNames = !viewSettings.showNames
+      return { ...state, viewSettings: { ...viewSettings, showNames } }
+    }
     case "calculate-static":
       return { ...state, calculation: { analysis: "static", model } }
     case "calculate-modal":

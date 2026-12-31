@@ -103,8 +103,9 @@ export function App() {
       new Set<Command>([
         ...[...shownResults].map((kind) => `show-${kind}` as const),
         ...(isAnimated ? (["animate-mode"] as const) : []),
+        ...(viewSettings.showNames ? (["show-names"] as const) : []),
       ]),
-    [shownResults, isAnimated]
+    [shownResults, isAnimated, viewSettings.showNames]
   )
 
   useCurrentWork(currentWork, state, dispatch)
@@ -268,7 +269,7 @@ export function App() {
     [tool, model, viewport, viewSettings, pointer]
   )
   const highlightedNodeId = nodeToConnect(state, pointer)
-  const { grid, baseSize } = viewSettings
+  const { grid, baseSize, showNames } = viewSettings
   const scales = React.useMemo(
     () => resultScales({ model, calculated: state.calculated, viewSettings }),
     [model, state.calculated, viewSettings]
@@ -284,6 +285,7 @@ export function App() {
     () => ({
       model,
       results: sceneResults,
+      showNames,
       selectedNodeIds: selection.nodeIds,
       selectedElementIds: selection.elementIds,
       highlightedNodeId,
@@ -296,6 +298,7 @@ export function App() {
     [
       model,
       sceneResults,
+      showNames,
       selection,
       highlightedNodeId,
       viewport,

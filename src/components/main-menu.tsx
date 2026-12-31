@@ -43,6 +43,7 @@ const MENUS: readonly (readonly [Menu, readonly (readonly Command[])[]])[] = [
     [
       ["sectional-values", "snap-and-grid", "view"],
       ["zoom-in", "zoom-out", "pan", "zoom-window", "show-all"],
+      ["show-names"],
     ],
   ],
   [
@@ -72,6 +73,7 @@ const MENUS: readonly (readonly [Menu, readonly (readonly Command[])[]])[] = [
 
 /** Commands that are switched on and off. */
 const SWITCHES: ReadonlySet<Command> = new Set<Command>([
+  "show-names",
   "show-displacement",
   "show-moment",
   "show-normal-force",

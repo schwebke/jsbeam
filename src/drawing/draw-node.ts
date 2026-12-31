@@ -1,11 +1,14 @@
 // Ported from JBeam's NodeRenderer.
 import type { Node } from "../core/model.ts"
+import { hasLabel } from "../core/names.ts"
 import type { Pen } from "./pen.ts"
 
 export function drawNode(
   pen: Pen,
   node: Node,
-  formatNumber: (value: number) => string
+  formatNumber: (value: number) => string,
+  /** Shown if there is no label. */
+  name: string | null
 ): void {
   const oldColor = pen.color
   const { x, z, constraints } = node
@@ -85,11 +88,12 @@ export function drawNode(
     pen.drawString(formatNumber(m))
   }
 
-  if (node.label !== "") {
-    pen.color = pen.palette.label
+  const text = hasLabel(node) ? node.label : name
+  if (text !== null) {
+    pen.color = hasLabel(node) ? pen.palette.label : pen.palette.name
     pen.move(x, z)
     pen.moveBRel(-2, 4)
-    pen.drawString(node.label)
+    pen.drawString(text)
   }
 
   pen.color = oldColor
