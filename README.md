@@ -19,7 +19,8 @@ desktop browsers and a mouse.
 
 "Results - calculate static" and "modal analysis" calculate the model. The "show ..."
 items of the same menu choose what is drawn, "show information" in the toolbar gives
-the numbers of the object you click, and "write to ..." downloads them as a file.
+the numbers of the object you click, and "write to ..." shows them as text or HTML in a new
+tab, where they can be downloaded.
 
 "Save" keeps a model in this browser only. Use "download" to get a file.
 

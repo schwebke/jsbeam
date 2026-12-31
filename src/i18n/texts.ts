@@ -89,6 +89,8 @@ export interface Texts {
   }
   /** Results written to files. */
   readonly output: OutputTexts
+  /** The button on the page that shows them. */
+  readonly downloadResults: string
   readonly calculationFailed: {
     readonly title: string
     readonly description: string

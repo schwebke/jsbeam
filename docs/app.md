@@ -29,6 +29,7 @@ the state.
 | `calculation.ts`, `calculation-worker.ts` | Runs a calculation, in a web worker |
 | `info.ts` | The results of a single object |
 | `export-results.ts` | Results as text and HTML |
+| `results-page.ts` | The page that shows them in a new tab, with a download button |
 | `storage.ts` | Models in the browser's local storage |
 | `read-model-file.ts`, `write-files.ts` | Upload and download |
 
@@ -76,6 +77,8 @@ hinge, in light and dark mode.
 - The animation only changes the scale of the displacement. It runs in
   `drawing-area.tsx`, without changing the state.
 - Distributed loads are hidden while results are visible.
+- Exported results open in a new tab. If the browser blocks it, they are downloaded
+  right away.
 - Eigenmodes are counted from 0, as in JBeam.
 
 ## Mouse

@@ -10,6 +10,7 @@ import {
   readModelText,
   type ModelFile,
 } from "@/app/read-model-file"
+import { openPage, resultsPage } from "@/app/results-page"
 import { adjustEntries, settingFields } from "@/app/settings"
 import {
   commandOfTool,
@@ -164,13 +165,14 @@ export function App() {
         localization,
         eigenmodeText
       )
-      const name = fileNameOf(modelName)
-      if (format === "html") {
-        download(new Blob([content], { type: "text/html" }), `${name}.html`)
-      } else {
-        download(new Blob([content], { type: "text/plain" }), `${name}.txt`)
+      const extension = format === "html" ? "html" : "txt"
+      const name = `${fileNameOf(modelName)}.${extension}`
+      const file = { format, name, content }
+      if (!openPage(resultsPage(file, language, texts.downloadResults))) {
+        const type = format === "html" ? "text/html" : "text/plain"
+        download(new Blob([content], { type }), name)
+        dispatch({ type: "results-written" })
       }
-      dispatch({ type: "results-written" })
     },
     [model, modelName, calculated, language, texts, formatNumber, eigenmodeText]
   )

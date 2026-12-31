@@ -284,6 +284,7 @@ export const en: Texts = {
     beam: "EB-beam",
     truss: "Truss",
   },
+  downloadResults: "Download",
   calculationFailed: {
     title: "Calculation Error",
     description: "The model cannot be calculated:",

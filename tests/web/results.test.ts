@@ -7,6 +7,7 @@ import {
 import { isEnabled, type Command } from "../../src/app/commands.ts"
 import { exportResults } from "../../src/app/export-results.ts"
 import { infoSections } from "../../src/app/info.ts"
+import { resultsPage } from "../../src/app/results-page.ts"
 import { adjustEntries } from "../../src/app/settings.ts"
 import {
   currentResults,
@@ -366,6 +367,21 @@ describe("export", () => {
     expect(text).toContain("'A' (node-1)")
     expect(text).not.toContain("node-2")
     expect(text).not.toContain("beam-1")
+  })
+
+  it("can be shown on a page, whatever is in the labels", () => {
+    const content = "</script><b>$&"
+    const name = "a<b.txt"
+    const page = resultsPage({ format: "text", name, content }, "en", "Get")
+    expect(page).toContain("<pre>\n&lt;/script&gt;&lt;b&gt;$&amp;</pre>")
+    expect(page.match(/<\/script>/g)).toHaveLength(1)
+
+    const html = write("html", MODEL, "static", "en")
+    const file = { format: "html", name: "a.html", content: html } as const
+    const shown = resultsPage(file, "en", "Get")
+    expect(shown.match(/<body>/g)).toHaveLength(1)
+    const [literal] = /"\\u003chtml.*?(?<!\\)"/.exec(shown)!
+    expect(JSON.parse(literal)).toBe(html)
   })
 
   it("names the eigenmode", () => {

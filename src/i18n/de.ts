@@ -286,6 +286,7 @@ export const de: Texts = {
     beam: "EB Balken",
     truss: "Stab",
   },
+  downloadResults: "Herunterladen",
   calculationFailed: {
     title: "Berechnungsfehler",
     description: "Das Modell kann nicht berechnet werden:",
