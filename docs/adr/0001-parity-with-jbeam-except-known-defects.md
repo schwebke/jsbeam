@@ -8,6 +8,7 @@ We deliberately deviate where JBeam 4.1.0 is wrong. The Java calculation stays u
 - **Loads do not affect modal results.** In JBeam, distributed loads leak into the stress resultants of eigenmodes.
 - **A static calculation discards earlier eigenmodes.** In JBeam, "next mode" then overwrites the static results.
 - **Modal analysis without mass** is reported as an error. JBeam shows an infinite frequency.
+- **The eigenvalue solver's tolerance is relative** to the largest eigenvalue. JBeam stops at fixed limits, which are too coarse for stiff structures: for a steel frame in N and m, it reports wrong higher frequencies, including ones that do not exist. Both of its stop conditions are affected, the limit for single matrix entries and the one for the progress of a sweep. JSBeam stops when a sweep finds no entry left above the relative tolerance. The tolerance and stop conditions can be set to JBeam's for the comparison, so the rest of the modal analysis is still checked against it.
 
 We also deviate where a browser or today's habits call for it:
 

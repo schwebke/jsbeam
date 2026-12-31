@@ -48,6 +48,11 @@ In the `ebsbeam` models GAs is low enough for shear to make a clear difference.
 - **Coinciding frequencies**: the eigenmodes belonging to them are not unique, so
   only the frequencies can be compared.
 - The sign of an eigenmode is arbitrary.
+- **Solver tolerance**: JSBeam's eigenvalue solver is more accurate than JBeam's
+  on purpose (see
+  [ADR 0001](../../docs/adr/0001-parity-with-jbeam-except-known-defects.md)).
+  Compare modal results with the solver set to JBeam's stop conditions. With its
+  own, frequencies can differ from these files by about 1e-6.
 
 ## Models without modal results
 
@@ -59,3 +64,7 @@ In the `ebsbeam` models GAs is low enough for shear to make a clear difference.
   solver stops at an absolute tolerance of 1e-8, which is too coarse for the small
   eigenvalues of stiff structures. JBeam finds frequencies of 155.4, 193.2, 220.6
   and 259.5 Hz where 154.8, 155.7 and 220.0 Hz are correct.
+
+  JSBeam's own solver settings have to give the correct frequencies, calculated
+  with SciPy from the element matrices: 10.0564912354, 34.9458588173,
+  154.787127359, 155.69371547, 219.987590556 and 361.221083996 Hz.
