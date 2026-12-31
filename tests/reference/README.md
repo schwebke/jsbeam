@@ -40,11 +40,13 @@ In the `ebsbeam` models GAs is low enough for shear to make a clear difference.
 
 ## What to know when comparing
 
-- **Loads on constrained directions** are not part of the support reactions.
+- **Loads on constrained directions** are not part of JBeam's support reactions,
+  but of JSBeam's. In static results, subtract the nodal load from JBeam's reaction
+  before comparing.
 - **Eigenmodes without mass**: rotations have no mass, so only as many eigenmodes
   are meaningful as there are global degrees of freedom with mass. They come
   first. The others are rounding errors, with a frequency that is `null` or very
-  high, and cannot be compared.
+  high. JSBeam leaves them out.
 - **Coinciding frequencies**: the eigenmodes belonging to them are not unique, so
   only the frequencies can be compared.
 - The sign of an eigenmode is arbitrary.

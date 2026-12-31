@@ -4,14 +4,17 @@ JSBeam first reproduces the behaviour of the Java application, so that its manua
 
 We deliberately deviate where JBeam 4.1.0 is wrong. The Java calculation stays unchanged, so these cases are excluded from the comparison with it:
 
-- **Kinematic systems** are reported as an error. JBeam accepts them and marks the results as valid.
+- **Kinematic systems** are reported as an error that names the node and the direction that can move freely. JBeam accepts them and marks the results as valid. This includes nodes that only trusses connect to and whose rotation is not constrained: as JBeam's manual says, users have to constrain it.
 - **Loads do not affect modal results.** In JBeam, distributed loads leak into the stress resultants of eigenmodes.
 - **A static calculation discards earlier eigenmodes.** In JBeam, "next mode" then overwrites the static results.
+- **Support reactions include loads applied directly in a constrained direction**, so that reactions and loads balance. JBeam leaves these loads out, and they appear nowhere in its results.
+- **Eigenmodes without mass are left out.** Rotations have no mass, so only as many eigenmodes are meaningful as there are degrees of freedom with mass. JBeam also shows the remaining ones, which consist of rounding errors.
 - **Modal analysis without mass** is reported as an error. JBeam shows an infinite frequency.
 - **The eigenvalue solver's tolerance is relative** to the largest eigenvalue. JBeam stops at fixed limits, which are too coarse for stiff structures: for a steel frame in N and m, it reports wrong higher frequencies, including ones that do not exist. Both of its stop conditions are affected, the limit for single matrix entries and the one for the progress of a sweep. JSBeam stops when a sweep finds no entry left above the relative tolerance. The tolerance and stop conditions can be set to JBeam's for the comparison, so the rest of the modal analysis is still checked against it.
 
 We also deviate where a browser or today's habits call for it:
 
+- The CLI always writes English labels and a decimal point. JBeam's CLI follows the system language for numbers and a locale file for labels.
 - Edits can be undone and redone.
 - Results are discarded only when the model really changes, not when a properties dialog is opened and cancelled.
 - Turning the mouse wheel up zooms in, around the pointer. JBeam zooms in on turning it down, around the centre of the view.
