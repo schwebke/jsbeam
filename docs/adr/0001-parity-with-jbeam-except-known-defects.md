@@ -24,7 +24,12 @@ We also deviate where a browser or today's habits call for it:
 - Symbols and text in the drawing are 20 % larger than JBeam's, like the user interface around it. The base size is 4.8 pixels instead of 4.
 - Numbers in the drawing and the status line follow the language chosen in the application. JBeam follows the system language.
 - Tools that take two points also accept a drag from the first to the second, in addition to two clicks. When panning this way, the drawing follows the pointer.
-- Escape cancels the active tool, in addition to right-click.
+- Dragging with the select tool draws a selection window. In JBeam, it does nothing.
+- While an element is added, the node under the pointer is highlighted.
+- Escape cancels the active tool, in addition to right-click. Without an active tool, it clears the selection.
+- There are keyboard shortcuts for undo, redo, delete and save.
 - Unsaved changes are not discarded without asking.
-- When several objects are edited at once, the dialog says how many change and which fields apply only to the first.
+- When several objects are edited at once, the dialog says how many change and which fields apply only to the first. Only the fields the user changed are applied to the others. JBeam copies all shared values of the first object, so constraining several nodes also gives them its loads.
+- Dialogs accept a comma or a point as decimal separator. JBeam accepts only a point.
+- Dialogs reject negative stiffness and warn about zero, the same rules as for files. JBeam accepts negative values and saves them, but cannot open the file again.
 - Models are kept by name in the browser, and exchanged as files by upload and download, instead of being opened from and saved to disk.
