@@ -1,0 +1,12 @@
+<svg class="drawing" role="img" aria-label="q = 5 kN/m, l = 10 m" viewBox="0 0 480 170" width="480" height="170" fill="none" stroke="var(--drawing-standard)" stroke-width="1.2">
+<path d="M40 74L440 30V74Z" fill="var(--drawing-load)" fill-opacity="0.2" stroke="var(--drawing-load)"/>
+<path d="M80 74V70M120 74V65M160 74V61M200 74V56M240 74V52M280 74V48M320 74V43M360 74V39M400 74V34" stroke="var(--drawing-load)"/>
+<path d="M40 76H440" stroke-width="4"/>
+<path d="M40 58V94M40 58l-8 8M40 67l-8 8M40 76l-8 8M40 85l-8 8M40 94l-8 8"/>
+<path d="M440 78l-10 16h20ZM426 98h28"/>
+<path d="M40 128V148M440 128V148M40 138H440M50 134l-10 4l10 4M430 134l10 4l-10 4"/>
+<g fill="var(--drawing-standard)" stroke="none" font-family="Inter Variable, sans-serif" font-size="15" text-anchor="middle">
+<text x="56" y="100">A</text><text x="416" y="100">B</text><text x="240" y="100">Element 1</text>
+<text x="240" y="131">10 m</text><text x="420" y="20">q = 5 kN/m</text>
+</g>
+</svg>

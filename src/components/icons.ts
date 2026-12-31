@@ -21,7 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-import type { ToolbarCommand } from "@/i18n/texts"
+import type { ToolbarCommand } from "../i18n/texts.ts"
 
 // JBeam's icons for nodes and elements, in the style of Lucide
 

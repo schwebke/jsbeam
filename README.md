@@ -9,8 +9,8 @@ desktop application. It aims to behave like the original first and to improve on
 it afterwards.
 
 **Status:** early development. The web application draws, edits and calculates
-models. The manual is still missing. There is also a
-[command line interface](docs/cli.md).
+models. The [manual](manual/en/introduction.md) is only available in English so far. There is
+also a [command line interface](docs/cli.md).
 
 To try the web application, start it as described [below](#development). Draw a structure with the "Node" and "Element" menus, or
 upload one of the [test models](tests/reference/models) with "File - upload". It
@@ -19,7 +19,7 @@ desktop browsers and a mouse.
 
 "Results - calculate static" and "modal analysis" calculate the model. The "show ..."
 items of the same menu choose what is drawn, "show information" in the toolbar gives
-the numbers of the object you click, and "write to ..." shows them as text or HTML in a new
+the numbers of the object you click, and "results as ..." shows them as text or HTML in a new
 tab, where they can be downloaded. Objects
 without a label are called `node-1` or `beam-1` there: "Preferences - show names" shows
 these names in the drawing. HTML results come with a drawing that has them.
@@ -34,6 +34,7 @@ these names in the drawing. HTML results come with a drawing that has them.
 - [Command line interface](docs/cli.md): usage and output formats
 - [Web application](docs/app.md): code structure, drawing, mouse,
   keyboard, results, how models are kept, and languages
+- [Manual](docs/manual.md): how the user manual is written and built
 - [Calculation core](docs/core.md): code structure, file format and tests
 - [Reference results](tests/reference/README.md): test models with JBeam's
   results, which the calculation is checked against

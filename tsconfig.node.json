@@ -22,6 +22,6 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "cli", "tests"],
+  "include": ["vite.config.ts", "cli", "manual", "tests"],
   "exclude": ["tests/web"]
 }

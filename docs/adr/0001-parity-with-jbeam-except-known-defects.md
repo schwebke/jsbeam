@@ -52,3 +52,5 @@ We also deviate where a browser or today's habits call for it:
 - The names of objects without a label, as used in results and messages, can be shown in the drawing. In JBeam, nothing relates them to it.
 - HTML results start with a drawing of the model, so that the names in the tables make sense without it.
 - If a calculation fails because of certain nodes or elements, they are selected. Selected nodes have a ring around them, as their symbols can be too small to notice the colour.
+- The menu items for exporting are called "results as text" and "results as HTML". JBeam's "write to ASCII-file" and "write to HTML-file" promise a file, but JSBeam opens a tab.
+- The manual has an additional chapter about keeping models, and corrects mistakes in JBeam's manual.

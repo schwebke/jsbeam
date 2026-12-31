@@ -1,7 +1,7 @@
 # Web application
 
 The application uses the [calculation core](core.md) for models, files and results.
-The manual is not available yet, so its menu item is disabled.
+The help menu opens the [manual](manual.md), which is built together with it.
 
 | Folder | Content |
 | --- | --- |
@@ -20,7 +20,8 @@ the state.
 | File in `src/app/` | Content |
 | --- | --- |
 | `state.ts` | The state, and what every action does to it |
-| `commands.ts` | What menu and toolbar offer, and the keyboard shortcuts |
+| `commands.ts` | All commands, when they are available, and the keyboard shortcuts |
+| `menus.ts` | The arrangement of the menus, also used by the manual |
 | `selection.ts` | Which objects a click or window hits |
 | `edit.ts` | Adds, deletes and moves nodes and elements |
 | `properties.ts` | The properties of nodes and elements that dialogs change |
@@ -32,9 +33,6 @@ the state.
 | `results-page.ts` | The page that shows them in a new tab, with a download button |
 | `storage.ts` | Models in the browser's local storage |
 | `read-model-file.ts`, `write-files.ts` | Upload and download |
-
-To make a command available, implement it and remove it from `NOT_IMPLEMENTED` in
-`commands.ts`.
 
 Functions that edit return a new model, or the same one if nothing has changed.
 Undo keeps the earlier models, and a model has unsaved changes if it is not the

@@ -232,6 +232,10 @@ export function App() {
         case "write-html":
           writeResults("html")
           break
+        case "manual":
+          // The German manual is not written yet
+          window.open("manual/en/index.html", "_blank")
+          break
       }
     },
     [modelName, askToSaveAs, downloadModel, writeResults]

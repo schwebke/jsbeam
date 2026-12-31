@@ -3,9 +3,13 @@ import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vitest/config"
 
+import { manual } from "./manual/build/plugin.ts"
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  // Works in any folder of a website
+  base: "./",
+  plugins: [react(), tailwindcss(), manual()],
   test: {
     include: ["tests/**/*.test.ts"],
   },

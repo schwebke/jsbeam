@@ -56,9 +56,6 @@ export type Command =
   | "manual"
   | "about"
 
-/** Shown, but disabled until they are implemented. */
-const NOT_IMPLEMENTED: ReadonlySet<Command> = new Set<Command>(["manual"])
-
 /** What decides if a command makes sense at the moment. */
 export interface Availability {
   readonly canUndo: boolean
@@ -85,7 +82,7 @@ export function isEnabled(
     case "write-html":
       return hasResults
     default:
-      return !NOT_IMPLEMENTED.has(command)
+      return true
   }
 }
 
