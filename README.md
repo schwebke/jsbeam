@@ -1,21 +1,41 @@
-# React + TypeScript + Vite + shadcn/ui
+# JSBeam
 
-This is a template for a new Vite project with React, TypeScript, and shadcn/ui.
+Structural analysis of plane frames and trusses in the browser: draw a structure,
+apply supports and loads, and calculate displacements, internal forces and
+eigenmodes.
 
-## Adding components
+JSBeam is the web port of [JBeam](https://github.com/schwebke/jbeam), a Java
+desktop application. It aims to behave like the original first and to improve on
+it afterwards.
 
-To add components to your app, run the following command:
+**Status:** early development. The port has been planned, but there is nothing to
+use yet.
+
+## Documentation
+
+- [Glossary](GLOSSARY.md): the terms used in the application and the code
+- [Parity with JBeam](docs/adr/0001-parity-with-jbeam-except-known-defects.md):
+  what stays the same, and where JSBeam differs on purpose
+
+## Development
+
+JSBeam is written in TypeScript with React, Vite and shadcn/ui. It is developed
+with Node 24.
 
 ```bash
-npx shadcn@latest add button
+npm install
+npm run dev      # start the development server
+npm run build    # check types and build
+npm run lint
 ```
 
-This will place the ui components in the `src/components` directory.
+Add shadcn/ui components with `npx shadcn@latest add <name>`. They are placed in
+`src/components/ui`.
 
-## Using components
+## License
 
-To use the components in your app, import them as follows:
+Copyright (C) Kai Gerd Schwebke
 
-```tsx
-import { Button } from "@/components/ui/button"
-```
+JSBeam is free software under the GNU General Public License, version 3 or (at
+your option) any later version. See [LICENSE](LICENSE). It comes without any
+warranty.

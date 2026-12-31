@@ -1,0 +1,20 @@
+# Parity with JBeam, except for known defects
+
+JSBeam first reproduces the behaviour of the Java application, so that its manual stays valid and its results can serve as the reference for ours. Redesign comes after parity. Formulas and drawing routines follow the Java code line by line, while the code around them is restructured, because the original mixes inputs, results, selection and interaction state.
+
+We deliberately deviate where JBeam 4.1.0 is wrong. The Java calculation stays unchanged, so these cases are excluded from the comparison with it:
+
+- **Kinematic systems** are reported as an error. JBeam accepts them and marks the results as valid.
+- **Loads do not affect modal results.** In JBeam, distributed loads leak into the stress resultants of eigenmodes.
+- **A static calculation discards earlier eigenmodes.** In JBeam, "next mode" then overwrites the static results.
+- **Modal analysis without mass** is reported as an error. JBeam shows an infinite frequency.
+
+We also deviate where a browser or today's habits call for it:
+
+- Edits can be undone and redone.
+- Results are discarded only when the model really changes, not when a properties dialog is opened and cancelled.
+- Turning the mouse wheel up zooms in, around the pointer. JBeam zooms in on turning it down, around the centre of the view.
+- Escape cancels the active tool, in addition to right-click.
+- Unsaved changes are not discarded without asking.
+- When several objects are edited at once, the dialog says how many change and which fields apply only to the first.
+- Models are kept by name in the browser, and exchanged as files by upload and download, instead of being opened from and saved to disk.
