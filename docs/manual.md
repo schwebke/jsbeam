@@ -1,17 +1,17 @@
 # Manual
 
-The user manual is part of the application's website, at `manual/en/index.html`. It is based on
-JBeam's manual and written in Markdown.
+The user manual is part of the application's website, at `manual/en/index.html` and
+`manual/de/index.html`. It is based on JBeam's manual and written in Markdown.
 
 | Folder | Content |
 | --- | --- |
 | `manual/en/` | The English chapters, and their screenshots in `images/` |
+| `manual/de/` | The same in German, with the same file names |
 | `manual/models/` | The model of the first chapter, and a sketch of it |
 | `manual/build/` | Turns the chapters into pages: a Vite plugin, drawings and styles |
 
-A German manual will follow in `manual/de/`, with the same file names. As soon as the folder
-exists, its pages are built and linked with the English ones. All chapters have to be there. The
-command `manual` in `App.tsx` then has to open the chosen language.
+The help menu opens the manual in the language chosen in the application. Each page links to its
+counterpart in the other language, so all chapters have to exist in both. Change them together.
 
 ## Writing
 
@@ -28,6 +28,9 @@ The names are those of the commands in `src/app/commands.ts`. Icons and menu nam
 application, so they stay up to date. Unknown names, broken links and missing images make the build
 fail.
 
+Call everything else, such as fields, dialogs and modes, exactly what the application calls it, too:
+"EB Balken", not "EB-Balken". These names are not checked by the build.
+
 A new chapter also needs an entry in `CHAPTERS` in `pages.ts`, which has their order. The contents
 page is made from the headings.
 
@@ -42,4 +45,5 @@ with [agent-browser](https://github.com/vercel-labs/agent-browser), while `npm r
 
 ```bash
 manual/screenshots.sh en
+manual/screenshots.sh de
 ```

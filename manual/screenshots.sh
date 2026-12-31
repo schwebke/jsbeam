@@ -10,6 +10,11 @@ folder=$(cd "$(dirname "$0")" && pwd)
 images=$folder/$language/images
 mkdir -p "$images"
 
+case $language in
+  de) example=Beispiel others="'Dachbinder', 'Rahmen'" ;;
+  *) example=example others="'frame', 'roof truss'" ;;
+esac
+
 export AGENT_BROWSER_DEFAULT_TIMEOUT=5000
 
 browser() {
@@ -37,11 +42,11 @@ take_all() {
     localStorage.clear()
     localStorage.setItem('language', '$language')
     localStorage.setItem('theme', '$theme')
-    for (const name of ['example', 'frame', 'roof truss']) {
+    for (const name of ['$example', $others]) {
       localStorage.setItem('stored-model:' + name, JSON.stringify({ savedAt, model }))
     }
     localStorage.setItem('current-work', JSON.stringify(
-      { modelName: 'example', isStored: true, hasUnsavedChanges: false, model }))
+      { modelName: '$example', isStored: true, hasUnsavedChanges: false, model }))
   "
   browser reload
   browser wait canvas

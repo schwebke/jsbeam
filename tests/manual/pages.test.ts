@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest"
 
 import { modalFrame } from "../../manual/build/figures.ts"
 import {
+  CHAPTERS,
   manualLanguages,
   pageAt,
   PAGES,
   renderPage,
 } from "../../manual/build/pages.ts"
 import { calculateModal } from "../../src/core/analysis.ts"
+import { TEXTS, type Language } from "../../src/i18n/language.ts"
 
 describe.each(manualLanguages())("manual in %s", (language) => {
   // Fails for broken links, missing images and unknown icons or menu items
@@ -18,11 +20,34 @@ describe.each(manualLanguages())("manual in %s", (language) => {
   })
 })
 
+it("exists in all languages of the application", () => {
+  expect(manualLanguages()).toEqual(Object.keys(TEXTS))
+})
+
+// So that a section is not forgotten in one of them
+it.each(CHAPTERS)("has the same outline in all languages: %s", (chapter) => {
+  const outlineOf = (language: Language) => {
+    const html = renderPage(language, chapter)
+    return {
+      headings: html.match(/<h\d/g),
+      drawings: html.match(/<svg class="drawing"/g)?.length,
+      screenshots: html.match(/<img class="screenshot/g)?.length,
+    }
+  }
+  expect(outlineOf("de")).toEqual(outlineOf("en"))
+})
+
 describe("references", () => {
   const html = renderPage("en", "example")
 
   it("uses the names of the menu", () => {
     expect(html).toContain("Results › calculate static")
+  })
+
+  it("uses the names of the menu in the language of the page", () => {
+    expect(renderPage("de", "example")).toContain(
+      "Ergebnis › Statische Berechnung"
+    )
   })
 
   it("uses the icons of the toolbar", () => {

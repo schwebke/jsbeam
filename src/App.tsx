@@ -233,12 +233,11 @@ export function App() {
           writeResults("html")
           break
         case "manual":
-          // The German manual is not written yet
-          window.open("manual/en/index.html", "_blank")
+          window.open(`manual/${language}/index.html`, "_blank")
           break
       }
     },
-    [modelName, askToSaveAs, downloadModel, writeResults]
+    [modelName, askToSaveAs, downloadModel, writeResults, language]
   )
 
   const handleEscape = React.useCallback(() => dispatch({ type: "escape" }), [])

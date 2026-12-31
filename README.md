@@ -9,8 +9,8 @@ desktop application. It aims to behave like the original first and to improve on
 it afterwards.
 
 **Status:** early development. The web application draws, edits and calculates
-models. The [manual](manual/en/introduction.md) is only available in English so far. There is
-also a [command line interface](docs/cli.md).
+models. There is a manual in [English](manual/en/introduction.md) and
+[German](manual/de/introduction.md), and a [command line interface](docs/cli.md).
 
 To try the web application, start it as described [below](#development). Draw a structure with the "Node" and "Element" menus, or
 upload one of the [test models](tests/reference/models) with "File - upload". It
